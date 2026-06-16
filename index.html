@@ -1195,6 +1195,44 @@ footer {
   border: 0;
 }
 
+/* ─── LANGUAGE SWITCHER ─── */
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border-radius: 100px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.lang-btn {
+  padding: 0.3rem 0.65rem;
+  border: none;
+  border-radius: 100px;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.lang-btn:hover { color: var(--text-primary); }
+
+.lang-btn.active {
+  background: var(--accent-primary);
+  color: #fff;
+}
+
 /* ─── FEEDBACK BUTTON & MODAL ─── */
 .feedback-fab {
   position: fixed;
@@ -1458,7 +1496,7 @@ footer {
 <body>
 
 <!-- SKIP TO CONTENT -->
-<a href="#plugins" class="skip-link">Skip to content</a>
+<a href="#plugins" class="skip-link" data-i18n="skip">Skip to content</a>
 
 <!-- NAV -->
 <nav id="nav" aria-label="Main navigation">
@@ -1466,15 +1504,22 @@ footer {
     <div class="nav-logo-icon" aria-hidden="true">E</div>
     Claude Edu Plugins
   </div>
-  <ul class="nav-links">
-    <li><a href="#demo">Demo</a></li>
-    <li><a href="#news">News</a></li>
-    <li><a href="#plugins">Plugins</a></li>
-    <li><a href="#install">Install</a></li>
-    <li><a href="#compatibility">Compatibility</a></li>
-    <li><a href="#grading">AI Grading</a></li>
-    <li><a href="https://github.com/rudini/claude-edu-plugins" target="_blank" rel="noopener" class="nav-cta">GitHub</a></li>
-  </ul>
+  <div class="nav-right">
+    <ul class="nav-links">
+      <li><a href="#demo" data-i18n="nav.demo">Demo</a></li>
+      <li><a href="#news" data-i18n="nav.news">News</a></li>
+      <li><a href="#plugins" data-i18n="nav.plugins">Plugins</a></li>
+      <li><a href="#install" data-i18n="nav.install">Install</a></li>
+      <li><a href="#compatibility" data-i18n="nav.compatibility">Compatibility</a></li>
+      <li><a href="#grading" data-i18n="nav.grading">AI Grading</a></li>
+      <li><a href="https://github.com/rudini/claude-edu-plugins" target="_blank" rel="noopener" class="nav-cta">GitHub</a></li>
+    </ul>
+    <div class="lang-switcher" role="group" aria-label="Select language">
+      <button type="button" class="lang-btn" data-lang="en" aria-label="English">EN</button>
+      <button type="button" class="lang-btn" data-lang="de" aria-label="Deutsch">DE</button>
+      <button type="button" class="lang-btn" data-lang="fr" aria-label="Français">FR</button>
+    </div>
+  </div>
 </nav>
 
 <main>
@@ -1489,26 +1534,26 @@ footer {
   <div class="hero-content">
     <div class="hero-badge" data-reveal>
       <span class="hero-badge-dot"></span>
-      Open Source &middot; MIT License
+      <span data-i18n="hero.badge">Open Source &middot; MIT License</span>
     </div>
-    <h1 data-reveal data-reveal-delay="1">
+    <h1 data-reveal data-reveal-delay="1" data-i18n-html="hero.title">
       Teach smarter with<br><em>AI-powered</em> education tools
     </h1>
-    <p class="hero-sub" data-reveal data-reveal-delay="2">
+    <p class="hero-sub" data-reveal data-reveal-delay="2" data-i18n="hero.sub">
       Claude Code plugins for Moodle course management and Kahoot quiz creation. Manage your entire LMS from the command line, powered by any AI coding tool.
     </p>
     <div class="hero-actions" data-reveal data-reveal-delay="3">
       <a href="#install" class="btn-primary">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 11l5 5 5-5M12 4v12"/></svg>
-        Install Now
+        <span data-i18n="hero.install">Install Now</span>
       </a>
       <a href="#demo" class="btn-secondary">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-        Watch Demo
+        <span data-i18n="hero.demo">Watch Demo</span>
       </a>
       <a href="https://github.com/rudini/claude-edu-plugins" target="_blank" rel="noopener" class="btn-secondary">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-        View on GitHub
+        <span data-i18n="hero.github">View on GitHub</span>
       </a>
     </div>
   </div>
@@ -1519,10 +1564,10 @@ footer {
   <div class="container" style="text-align:center;">
     <div class="video-badge" data-reveal>
       <svg width="14" height="14" fill="none" stroke="var(--accent-primary)" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      See it in action
+      <span data-i18n="video.badge">See it in action</span>
     </div>
-    <h2 class="video-title" data-reveal data-reveal-delay="1">From CLI to classroom in seconds</h2>
-    <p class="video-subtitle" data-reveal data-reveal-delay="2">Watch a Stranger Things quiz get created, launched, and played &mdash; all from the terminal.</p>
+    <h2 class="video-title" data-reveal data-reveal-delay="1" data-i18n="video.title">From CLI to classroom in seconds</h2>
+    <p class="video-subtitle" data-reveal data-reveal-delay="2" data-i18n="video.subtitle">Watch a Stranger Things quiz get created, launched, and played &mdash; all from the terminal.</p>
     <div class="video-wrapper" data-reveal data-reveal-delay="3">
       <video src="kahoot-demo.mp4" poster="kahoot-demo-poster.jpg" preload="none" autoplay loop muted playsinline aria-label="Demo video showing Kahoot quiz creation from the terminal"></video>
     </div>
@@ -1532,22 +1577,37 @@ footer {
 <!-- WHAT'S NEW -->
 <section class="news-section" id="news">
   <div class="container">
-    <div class="section-label" data-reveal style="justify-content:center;">What's New</div>
-    <h2 class="section-title" data-reveal data-reveal-delay="1" style="text-align:center;">Latest update</h2>
+    <div class="section-label" data-reveal style="justify-content:center;" data-i18n="news.label">What's New</div>
+    <h2 class="section-title" data-reveal data-reveal-delay="1" style="text-align:center;" data-i18n="news.title">Latest updates</h2>
     <div class="news-card" data-reveal data-reveal-delay="2">
       <div class="news-meta">
-        <span class="news-tag">New</span>
-        <time datetime="2026-05-01">May 1, 2026</time>
+        <span class="news-tag" data-i18n="news2.tag">New</span>
+        <time datetime="2026-06-16" data-i18n="news2.date">June 16, 2026</time>
         <span>&middot; Moodle Skill</span>
       </div>
-      <h3>Course round-trip: download &rarr; edit &rarr; re-upload</h3>
-      <p>The Moodle skill can now mirror a whole course to a local, round-trip-friendly folder tree, edit it locally, and append everything as new sections to a target course &mdash; all from the CLI, with dry-run by default.</p>
+      <h3 data-i18n-html="news2.cardTitle">Assignment grading &amp; gradebook commands</h3>
+      <p data-i18n="news2.p1">The Moodle skill now grades assignments and shapes the gradebook end to end from the CLI &mdash; list submissions, push grades and feedback, and organize weighted categories without opening a browser.</p>
       <ol class="news-steps">
-        <li><code>download-course.js</code> &mdash; mirrors the source course (sections, activities, summaries, files) into <code>./kurs/</code>.</li>
-        <li><code>upload-course.js</code> &mdash; prints the exact <code>moodle-updater.js</code> commands that would re-create the course.</li>
-        <li><code>execute-upload.js --live</code> &mdash; append-only uploader; existing sections in the target course are never touched.</li>
+        <li data-i18n-html="news2.step1"><code>assign-subs</code> / <code>assign-grades</code> &mdash; list submissions and apply grades and feedback for a <code>mod/assign</code> activity.</li>
+        <li data-i18n-html="news2.step2"><code>gradebook-create-category</code> / <code>gradebook-set-weights</code> &mdash; build weighted gradebook categories and move items into them.</li>
+        <li data-i18n-html="news2.step3"><code>assign-grading.js</code> &mdash; a generic grading helper with a plugin-friendly output dir.</li>
       </ol>
-      <p style="margin-top:1rem;margin-bottom:0;">Also new: the <code>add-section</code> command in <code>moodle-updater.js</code> for appending a single empty section.</p>
+      <p style="margin-top:1rem;margin-bottom:0;" data-i18n-html="news2.p2">Also: 8 new MCP tools in the edu-plugins server (43 total), and all scripts translated to English-only output.</p>
+    </div>
+    <div class="news-card" data-reveal data-reveal-delay="2">
+      <div class="news-meta">
+        <span class="news-tag" data-i18n="news.tag">New</span>
+        <time datetime="2026-05-01" data-i18n="news.date">May 1, 2026</time>
+        <span>&middot; Moodle Skill</span>
+      </div>
+      <h3 data-i18n-html="news.cardTitle">Course round-trip: download &rarr; edit &rarr; re-upload</h3>
+      <p data-i18n="news.p1">The Moodle skill can now mirror a whole course to a local, round-trip-friendly folder tree, edit it locally, and append everything as new sections to a target course &mdash; all from the CLI, with dry-run by default.</p>
+      <ol class="news-steps">
+        <li data-i18n-html="news.step1"><code>download-course.js</code> &mdash; mirrors the source course (sections, activities, summaries, files) into <code>./kurs/</code>.</li>
+        <li data-i18n-html="news.step2"><code>upload-course.js</code> &mdash; prints the exact <code>moodle-updater.js</code> commands that would re-create the course.</li>
+        <li data-i18n-html="news.step3"><code>execute-upload.js --live</code> &mdash; append-only uploader; existing sections in the target course are never touched.</li>
+      </ol>
+      <p style="margin-top:1rem;margin-bottom:0;" data-i18n-html="news.p2">Also new: the <code>add-section</code> command in <code>moodle-updater.js</code> for appending a single empty section.</p>
     </div>
   </div>
 </section>
@@ -1555,9 +1615,9 @@ footer {
 <!-- PLUGINS -->
 <section id="plugins">
   <div class="container">
-    <div class="section-label" data-reveal>Plugins</div>
-    <h2 class="section-title" data-reveal data-reveal-delay="1">Two tools, one mission</h2>
-    <p class="section-desc" data-reveal data-reveal-delay="2">Everything you need to manage your educational content, directly from your AI-powered terminal.</p>
+    <div class="section-label" data-reveal data-i18n="plugins.label">Plugins</div>
+    <h2 class="section-title" data-reveal data-reveal-delay="1" data-i18n="plugins.title">Two tools, one mission</h2>
+    <p class="section-desc" data-reveal data-reveal-delay="2" data-i18n="plugins.desc">Everything you need to manage your educational content, directly from your AI-powered terminal.</p>
 
     <div class="plugins-grid">
       <div class="plugin-card moodle" data-reveal data-reveal-delay="1">
@@ -1566,15 +1626,15 @@ footer {
           <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
         </div>
         <h3>Moodle Skill</h3>
-        <p>Full course management from your terminal. Create, update, and organize activities, sections, quizzes and more &mdash; no browser needed.</p>
+        <p data-i18n="moodle.desc">Full course management from your terminal. Create, update, and organize activities, sections, quizzes and more &mdash; no browser needed.</p>
         <ul class="plugin-features">
-          <li>Create &amp; manage activities, pages, URLs, forums</li>
-          <li>Quiz creation with GIFT question import</li>
-          <li>Section management (move, rename, duplicate)</li>
-          <li>AI-powered essay grading pipeline</li>
-          <li>Label and page content editing</li>
-          <li>Course round-trip: download &rarr; edit &rarr; re-upload</li>
-          <li>Dry-run safety for all destructive ops</li>
+          <li data-i18n="moodle.f1">Create &amp; manage activities, pages, URLs, forums</li>
+          <li data-i18n="moodle.f2">Quiz creation with GIFT question import</li>
+          <li data-i18n="moodle.f3">Section management (move, rename, duplicate)</li>
+          <li data-i18n="moodle.f4">AI-powered essay grading pipeline</li>
+          <li data-i18n="moodle.f5">Label and page content editing</li>
+          <li data-i18n-html="moodle.f6">Course round-trip: download &rarr; edit &rarr; re-upload</li>
+          <li data-i18n="moodle.f7">Dry-run safety for all destructive ops</li>
         </ul>
       </div>
 
@@ -1584,14 +1644,14 @@ footer {
           <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
         </div>
         <h3>Kahoot Skill</h3>
-        <p>Create engaging quizzes from structured JSON definitions. Preview, validate, and publish directly to Kahoot.</p>
+        <p data-i18n="kahoot.desc">Create engaging quizzes from structured JSON definitions. Preview, validate, and publish directly to Kahoot.</p>
         <ul class="plugin-features">
-          <li>JSON-based quiz definitions</li>
-          <li>Preview &amp; validation before publishing</li>
-          <li>Dry-run mode with visual diff</li>
-          <li>List &amp; manage existing quizzes</li>
-          <li>Auto-closing browser login (Edge/Chrome/Chromium)</li>
-          <li>AI can generate quiz JSON from any topic</li>
+          <li data-i18n="kahoot.f1">JSON-based quiz definitions</li>
+          <li data-i18n="kahoot.f2">Preview &amp; validation before publishing</li>
+          <li data-i18n="kahoot.f3">Dry-run mode with visual diff</li>
+          <li data-i18n="kahoot.f4">List &amp; manage existing quizzes</li>
+          <li data-i18n="kahoot.f5">Auto-closing browser login (Edge/Chrome/Chromium)</li>
+          <li data-i18n="kahoot.f6">AI can generate quiz JSON from any topic</li>
         </ul>
       </div>
     </div>
@@ -1601,9 +1661,9 @@ footer {
 <!-- HOW IT WORKS -->
 <section id="install">
   <div class="container">
-    <div class="section-label" data-reveal>Get Started</div>
-    <h2 class="section-title" data-reveal data-reveal-delay="1">Set up in seconds</h2>
-    <p class="section-desc" data-reveal data-reveal-delay="2">Pick your AI tool and follow the steps.</p>
+    <div class="section-label" data-reveal data-i18n="install.label">Get Started</div>
+    <h2 class="section-title" data-reveal data-reveal-delay="1" data-i18n="install.title">Set up in seconds</h2>
+    <p class="section-desc" data-reveal data-reveal-delay="2" data-i18n="install.desc">Pick your AI tool and follow the steps.</p>
 
     <div class="install-tabs" data-reveal data-reveal-delay="3">
       <button class="install-tab active" data-target="claude-code">Claude Code</button>
@@ -1619,16 +1679,16 @@ footer {
       <div class="steps">
         <div class="step">
           <div class="step-number" data-num="01">01</div>
-          <h3>Add the marketplace</h3>
-          <p>Register the edu-plugins marketplace.</p>
+          <h3 data-i18n="cc.s1.h">Add the marketplace</h3>
+          <p data-i18n="cc.s1.p">Register the edu-plugins marketplace.</p>
           <div class="step-code">
             <span class="cmd">/plugin</span> <span class="arg">marketplace add</span> rudini/claude-edu-plugins
           </div>
         </div>
         <div class="step">
           <div class="step-number" data-num="02">02</div>
-          <h3>Install the plugins</h3>
-          <p>Pick the skills you need &mdash; Moodle, Kahoot, or both.</p>
+          <h3 data-i18n="cc.s2.h">Install the plugins</h3>
+          <p data-i18n="cc.s2.p">Pick the skills you need &mdash; Moodle, Kahoot, or both.</p>
           <div class="step-code">
             <span class="cmd">/plugin</span> <span class="arg">install</span> moodle-skill@claude-edu-plugins<br>
             <span class="cmd">/plugin</span> <span class="arg">install</span> kahoot-skill@claude-edu-plugins
@@ -1636,8 +1696,8 @@ footer {
         </div>
         <div class="step">
           <div class="step-number" data-num="03">03</div>
-          <h3>Configure &amp; teach</h3>
-          <p>Log in and start managing your course.</p>
+          <h3 data-i18n="cc.s3.h">Configure &amp; teach</h3>
+          <p data-i18n="cc.s3.p">Log in and start managing your course.</p>
           <div class="step-code">
             <span class="cmd">/moodle-skill:moodle</span> <span class="arg">login</span><br>
             <span class="cmd">/moodle-skill:moodle</span> <span class="arg">structure</span>
@@ -1651,8 +1711,8 @@ footer {
       <div class="steps">
         <div class="step">
           <div class="step-number" data-num="01">01</div>
-          <h3>Clone &amp; install</h3>
-          <p>Get the repo and install dependencies.</p>
+          <h3 data-i18n="mcp.clone.h">Clone &amp; install</h3>
+          <p data-i18n="mcp.clone.p">Get the repo and install dependencies.</p>
           <div class="step-code">
             <span class="cmd">git clone</span> https://github.com/rudini/claude-edu-plugins.git<br>
             <span class="cmd">cd</span> plugins/moodle-skill <span class="arg">&amp;&amp;</span> <span class="cmd">npm install</span>
@@ -1660,8 +1720,8 @@ footer {
         </div>
         <div class="step">
           <div class="step-number" data-num="02">02</div>
-          <h3>Add MCP server</h3>
-          <p>Create <code>.vscode/mcp.json</code> in your project.</p>
+          <h3 data-i18n="mcp.server.h">Add MCP server</h3>
+          <p data-i18n-html="mcp.server.p.vscode">Create <code>.vscode/mcp.json</code> in your project.</p>
           <div class="step-code">
             {<br>
             &nbsp;&nbsp;<span class="string">"servers"</span>: {<br>
@@ -1675,8 +1735,8 @@ footer {
         </div>
         <div class="step">
           <div class="step-number" data-num="03">03</div>
-          <h3>Start using</h3>
-          <p>Copilot can now call Moodle &amp; Kahoot tools directly.</p>
+          <h3 data-i18n="mcp.use.h">Start using</h3>
+          <p data-i18n="mcp.use.p.copilot">Copilot can now call Moodle &amp; Kahoot tools directly.</p>
           <div class="step-code">
             <span class="comment"># In Copilot Chat:</span><br>
             Show my Moodle course structure<br>
@@ -1691,8 +1751,8 @@ footer {
       <div class="steps">
         <div class="step">
           <div class="step-number" data-num="01">01</div>
-          <h3>Clone &amp; install</h3>
-          <p>Get the repo and install dependencies.</p>
+          <h3 data-i18n="mcp.clone.h">Clone &amp; install</h3>
+          <p data-i18n="mcp.clone.p">Get the repo and install dependencies.</p>
           <div class="step-code">
             <span class="cmd">git clone</span> https://github.com/rudini/claude-edu-plugins.git<br>
             <span class="cmd">cd</span> plugins/mcp-server <span class="arg">&amp;&amp;</span> <span class="cmd">npm install</span>
@@ -1700,8 +1760,8 @@ footer {
         </div>
         <div class="step">
           <div class="step-number" data-num="02">02</div>
-          <h3>Add MCP server</h3>
-          <p>Create <code>.codex/mcp.json</code> in your project.</p>
+          <h3 data-i18n="mcp.server.h">Add MCP server</h3>
+          <p data-i18n-html="mcp.server.p.codex">Create <code>.codex/mcp.json</code> in your project.</p>
           <div class="step-code">
             {<br>
             &nbsp;&nbsp;<span class="string">"servers"</span>: {<br>
@@ -1715,8 +1775,8 @@ footer {
         </div>
         <div class="step">
           <div class="step-number" data-num="03">03</div>
-          <h3>Start using</h3>
-          <p>Codex can now call all Moodle &amp; Kahoot tools.</p>
+          <h3 data-i18n="mcp.use.h">Start using</h3>
+          <p data-i18n="mcp.use.p.codex">Codex can now call all Moodle &amp; Kahoot tools.</p>
           <div class="step-code">
             <span class="comment"># In Codex:</span><br>
             Show my Moodle course structure<br>
@@ -1731,8 +1791,8 @@ footer {
       <div class="steps">
         <div class="step">
           <div class="step-number" data-num="01">01</div>
-          <h3>Clone &amp; install</h3>
-          <p>Get the repo and install dependencies.</p>
+          <h3 data-i18n="mcp.clone.h">Clone &amp; install</h3>
+          <p data-i18n="mcp.clone.p">Get the repo and install dependencies.</p>
           <div class="step-code">
             <span class="cmd">git clone</span> https://github.com/rudini/claude-edu-plugins.git<br>
             <span class="cmd">cd</span> plugins/mcp-server <span class="arg">&amp;&amp;</span> <span class="cmd">npm install</span>
@@ -1740,8 +1800,8 @@ footer {
         </div>
         <div class="step">
           <div class="step-number" data-num="02">02</div>
-          <h3>Add MCP server</h3>
-          <p>Go to <strong>Settings &gt; MCP</strong> and add the server.</p>
+          <h3 data-i18n="mcp.server.h">Add MCP server</h3>
+          <p data-i18n-html="mcp.server.p.settings">Go to <strong>Settings &gt; MCP</strong> and add the server.</p>
           <div class="step-code">
             {<br>
             &nbsp;&nbsp;<span class="string">"mcpServers"</span>: {<br>
@@ -1755,8 +1815,8 @@ footer {
         </div>
         <div class="step">
           <div class="step-number" data-num="03">03</div>
-          <h3>Start using</h3>
-          <p>Cursor calls Moodle &amp; Kahoot tools via MCP.</p>
+          <h3 data-i18n="mcp.use.h">Start using</h3>
+          <p data-i18n="mcp.use.p.cursor">Cursor calls Moodle &amp; Kahoot tools via MCP.</p>
           <div class="step-code">
             <span class="comment"># In Cursor chat:</span><br>
             Show my Moodle course structure<br>
@@ -1771,8 +1831,8 @@ footer {
       <div class="steps">
         <div class="step">
           <div class="step-number" data-num="01">01</div>
-          <h3>Clone &amp; install</h3>
-          <p>Get the repo and install dependencies.</p>
+          <h3 data-i18n="mcp.clone.h">Clone &amp; install</h3>
+          <p data-i18n="mcp.clone.p">Get the repo and install dependencies.</p>
           <div class="step-code">
             <span class="cmd">git clone</span> https://github.com/rudini/claude-edu-plugins.git<br>
             <span class="cmd">cd</span> plugins/mcp-server <span class="arg">&amp;&amp;</span> <span class="cmd">npm install</span>
@@ -1780,8 +1840,8 @@ footer {
         </div>
         <div class="step">
           <div class="step-number" data-num="02">02</div>
-          <h3>Add MCP server</h3>
-          <p>Go to <strong>Settings &gt; MCP</strong> and add the server.</p>
+          <h3 data-i18n="mcp.server.h">Add MCP server</h3>
+          <p data-i18n-html="mcp.server.p.settings">Go to <strong>Settings &gt; MCP</strong> and add the server.</p>
           <div class="step-code">
             {<br>
             &nbsp;&nbsp;<span class="string">"mcpServers"</span>: {<br>
@@ -1795,8 +1855,8 @@ footer {
         </div>
         <div class="step">
           <div class="step-number" data-num="03">03</div>
-          <h3>Start using</h3>
-          <p>Windsurf calls Moodle &amp; Kahoot tools via MCP.</p>
+          <h3 data-i18n="mcp.use.h">Start using</h3>
+          <p data-i18n="mcp.use.p.windsurf">Windsurf calls Moodle &amp; Kahoot tools via MCP.</p>
           <div class="step-code">
             <span class="comment"># In Windsurf:</span><br>
             Show my Moodle course structure<br>
@@ -1811,8 +1871,8 @@ footer {
       <div class="steps">
         <div class="step">
           <div class="step-number" data-num="01">01</div>
-          <h3>Clone &amp; install</h3>
-          <p>Get the repo and install dependencies.</p>
+          <h3 data-i18n="mcp.clone.h">Clone &amp; install</h3>
+          <p data-i18n="mcp.clone.p">Get the repo and install dependencies.</p>
           <div class="step-code">
             <span class="cmd">git clone</span> https://github.com/rudini/claude-edu-plugins.git<br>
             <span class="cmd">cd</span> plugins/mcp-server <span class="arg">&amp;&amp;</span> <span class="cmd">npm install</span>
@@ -1820,8 +1880,8 @@ footer {
         </div>
         <div class="step">
           <div class="step-number" data-num="02">02</div>
-          <h3>Add MCP server</h3>
-          <p>Add to <code>~/.gemini/settings.json</code>.</p>
+          <h3 data-i18n="mcp.server.h">Add MCP server</h3>
+          <p data-i18n-html="mcp.server.p.gemini">Add to <code>~/.gemini/settings.json</code>.</p>
           <div class="step-code">
             {<br>
             &nbsp;&nbsp;<span class="string">"mcpServers"</span>: {<br>
@@ -1835,8 +1895,8 @@ footer {
         </div>
         <div class="step">
           <div class="step-number" data-num="03">03</div>
-          <h3>Start using</h3>
-          <p>Gemini CLI calls Moodle &amp; Kahoot tools via MCP.</p>
+          <h3 data-i18n="mcp.use.h">Start using</h3>
+          <p data-i18n="mcp.use.p.gemini">Gemini CLI calls Moodle &amp; Kahoot tools via MCP.</p>
           <div class="step-code">
             <span class="comment"># In Gemini CLI:</span><br>
             Show my Moodle course structure<br>
@@ -1886,9 +1946,9 @@ footer {
 <!-- COMPATIBILITY -->
 <section id="compatibility" class="compat-section">
   <div class="container">
-    <div class="section-label" data-reveal>Compatibility</div>
-    <h2 class="section-title" data-reveal data-reveal-delay="1" style="margin-left:auto;margin-right:auto;">Works with your favorite AI tool</h2>
-    <p class="section-desc" data-reveal data-reveal-delay="2" style="margin-left:auto;margin-right:auto;">Not just Claude Code. The underlying CLI scripts work with any AI tool that can execute shell commands.</p>
+    <div class="section-label" data-reveal data-i18n="compat.label">Compatibility</div>
+    <h2 class="section-title" data-reveal data-reveal-delay="1" style="margin-left:auto;margin-right:auto;" data-i18n="compat.title">Works with your favorite AI tool</h2>
+    <p class="section-desc" data-reveal data-reveal-delay="2" style="margin-left:auto;margin-right:auto;" data-i18n="compat.desc">Not just Claude Code. The underlying CLI scripts work with any AI tool that can execute shell commands.</p>
 
     <div class="compat-grid">
       <div class="compat-card" data-reveal data-reveal-delay="1" data-tool="claude-code">
@@ -1896,7 +1956,7 @@ footer {
           <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M21.624 7.2L12.372.6a.75.75 0 00-.744 0L2.376 7.2a.75.75 0 00-.376.65v8.3a.75.75 0 00.376.65l9.252 6.6a.75.75 0 00.744 0l9.252-6.6a.75.75 0 00.376-.65v-8.3a.75.75 0 00-.376-.65z"/></svg>
         </div>
         <h4>Claude Code</h4>
-        <span>Native plugin</span>
+        <span data-i18n="compat.native">Native plugin</span>
       </div>
 
       <div class="compat-card" data-reveal data-reveal-delay="2" data-tool="copilot">
@@ -1904,7 +1964,7 @@ footer {
           <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
         </div>
         <h4>Copilot</h4>
-        <span>MCP Server</span>
+        <span data-i18n="compat.mcp">MCP Server</span>
       </div>
 
       <div class="compat-card" data-reveal data-reveal-delay="3" data-tool="codex">
@@ -1912,7 +1972,7 @@ footer {
           <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12l2 2 4-4"/></svg>
         </div>
         <h4>Codex</h4>
-        <span>MCP Server</span>
+        <span data-i18n="compat.mcp">MCP Server</span>
       </div>
 
       <div class="compat-card" data-reveal data-reveal-delay="4" data-tool="cursor">
@@ -1920,7 +1980,7 @@ footer {
           <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24"><path d="M13.325 3.05L8.667 20.432l1.932.518 4.658-17.382-1.932-.518zM7.612 18.36l1.36-1.448L4.14 12l4.831-4.912-1.36-1.448L1 12l6.612 6.36zM16.388 5.64l-1.36 1.448L19.86 12l-4.831 4.912 1.36 1.448L23 12l-6.612-6.36z"/></svg>
         </div>
         <h4>Cursor</h4>
-        <span>MCP Server</span>
+        <span data-i18n="compat.mcp">MCP Server</span>
       </div>
 
       <div class="compat-card" data-reveal data-reveal-delay="5" data-tool="windsurf">
@@ -1928,7 +1988,7 @@ footer {
           <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         </div>
         <h4>Windsurf</h4>
-        <span>MCP Server</span>
+        <span data-i18n="compat.mcp">MCP Server</span>
       </div>
 
       <div class="compat-card" data-reveal data-reveal-delay="6" data-tool="gemini">
@@ -1936,7 +1996,7 @@ footer {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5z" fill="#4285f4"/><path d="M2 17l10 5 10-5" stroke="#4285f4" stroke-width="2" fill="none"/><path d="M2 12l10 5 10-5" stroke="#4285f4" stroke-width="2" fill="none"/></svg>
         </div>
         <h4>Gemini CLI</h4>
-        <span>MCP Server</span>
+        <span data-i18n="compat.mcp">MCP Server</span>
       </div>
     </div>
   </div>
@@ -1945,14 +2005,14 @@ footer {
 <!-- ARCHITECTURE -->
 <section id="architecture">
   <div class="container">
-    <div class="section-label" data-reveal>Architecture</div>
-    <h2 class="section-title" data-reveal data-reveal-delay="1">Simple, modular design</h2>
-    <p class="section-desc" data-reveal data-reveal-delay="2">Any AI tool connects via MCP or CLI. The MCP server wraps all commands as structured tools.</p>
+    <div class="section-label" data-reveal data-i18n="arch.label">Architecture</div>
+    <h2 class="section-title" data-reveal data-reveal-delay="1" data-i18n="arch.title">Simple, modular design</h2>
+    <p class="section-desc" data-reveal data-reveal-delay="2" data-i18n="arch.desc">Any AI tool connects via MCP or CLI. The MCP server wraps all commands as structured tools.</p>
 
     <div class="arch-diagram" data-reveal data-reveal-delay="3">
       <div class="arch-layers">
         <div class="arch-layer">
-          <div class="arch-layer-label">AI Agents</div>
+          <div class="arch-layer-label" data-i18n="arch.aiagents">AI Agents</div>
           <div class="arch-layer-content">
             <div class="arch-box ai-tool">Claude Code</div>
             <div class="arch-box ai-tool">Copilot</div>
@@ -1968,9 +2028,9 @@ footer {
         </div>
 
         <div class="arch-layer">
-          <div class="arch-layer-label">MCP Server</div>
+          <div class="arch-layer-label" data-i18n="arch.mcpserver">MCP Server</div>
           <div class="arch-layer-content">
-            <div class="arch-box mcp">mcp-edu-server.js &mdash; 31 structured tools</div>
+            <div class="arch-box mcp" data-i18n-html="arch.mcpbox">mcp-edu-server.js &mdash; 31 structured tools</div>
           </div>
         </div>
 
@@ -1979,7 +2039,7 @@ footer {
         </div>
 
         <div class="arch-layer">
-          <div class="arch-layer-label">CLI Scripts</div>
+          <div class="arch-layer-label" data-i18n="arch.cliscripts">CLI Scripts</div>
           <div class="arch-layer-content">
             <div class="arch-box cli">moodle-updater.js</div>
             <div class="arch-box cli">kahoot-creator.js</div>
@@ -1992,7 +2052,7 @@ footer {
         </div>
 
         <div class="arch-layer">
-          <div class="arch-layer-label">APIs</div>
+          <div class="arch-layer-label" data-i18n="arch.apis">APIs</div>
           <div class="arch-layer-content">
             <div class="arch-box api">Moodle Web Services</div>
             <div class="arch-box api">Kahoot REST API</div>
@@ -2006,17 +2066,17 @@ footer {
 <!-- SAFETY -->
 <section>
   <div class="container" style="text-align:center;">
-    <div class="section-label" data-reveal style="justify-content:center;">Safety</div>
-    <h2 class="section-title" data-reveal data-reveal-delay="1" style="margin-left:auto;margin-right:auto;">Safety-first by design</h2>
-    <p class="section-desc" data-reveal data-reveal-delay="2" style="margin-left:auto;margin-right:auto;">Every destructive operation follows a three-step safety pattern. Nothing goes live without your explicit confirmation.</p>
+    <div class="section-label" data-reveal style="justify-content:center;" data-i18n="safety.label">Safety</div>
+    <h2 class="section-title" data-reveal data-reveal-delay="1" style="margin-left:auto;margin-right:auto;" data-i18n="safety.title">Safety-first by design</h2>
+    <p class="section-desc" data-reveal data-reveal-delay="2" style="margin-left:auto;margin-right:auto;" data-i18n="safety.desc">Every destructive operation follows a three-step safety pattern. Nothing goes live without your explicit confirmation.</p>
 
     <div class="safety-flow" data-reveal data-reveal-delay="3">
       <div class="safety-step">
         <div class="safety-step-icon">
           <svg width="32" height="32" fill="none" stroke="var(--accent-primary)" stroke-width="1.5" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
         </div>
-        <h4>Dry Run</h4>
-        <p>Preview all changes<br>before they happen</p>
+        <h4 data-i18n="safety.s1.h">Dry Run</h4>
+        <p data-i18n-html="safety.s1.p">Preview all changes<br>before they happen</p>
       </div>
 
       <div class="safety-arrow">&rarr;</div>
@@ -2025,8 +2085,8 @@ footer {
         <div class="safety-step-icon">
           <svg width="32" height="32" fill="none" stroke="var(--accent-primary)" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
-        <h4>Confirm</h4>
-        <p>Review output and<br>approve the changes</p>
+        <h4 data-i18n="safety.s2.h">Confirm</h4>
+        <p data-i18n-html="safety.s2.p">Review output and<br>approve the changes</p>
       </div>
 
       <div class="safety-arrow">&rarr;</div>
@@ -2035,8 +2095,8 @@ footer {
         <div class="safety-step-icon">
           <svg width="32" height="32" fill="none" stroke="var(--accent-primary)" stroke-width="1.5" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
         </div>
-        <h4>Go Live</h4>
-        <p>Execute with the<br><code style="color:var(--accent-primary);font-family:var(--font-mono);font-size:0.75rem;">--live</code> flag</p>
+        <h4 data-i18n="safety.s3.h">Go Live</h4>
+        <p data-i18n-html="safety.s3.p">Execute with the<br><code style="color:var(--accent-primary);font-family:var(--font-mono);font-size:0.75rem;">--live</code> flag</p>
       </div>
     </div>
   </div>
@@ -2047,17 +2107,17 @@ footer {
   <div class="container">
     <div class="grading-content">
       <div class="grading-text" data-reveal>
-        <div class="section-label">Flagship Feature</div>
-        <h3>AI-powered<br><em>essay grading</em></h3>
-        <p>Scrape student submissions from Moodle, grade them with AI using GIFT rubrics, review the results, and submit grades back &mdash; all from your terminal.</p>
+        <div class="section-label" data-i18n="grading.label">Flagship Feature</div>
+        <h3 data-i18n-html="grading.title">AI-powered<br><em>essay grading</em></h3>
+        <p data-i18n="grading.desc">Scrape student submissions from Moodle, grade them with AI using GIFT rubrics, review the results, and submit grades back &mdash; all from your terminal.</p>
         <div class="stat-row">
           <div class="grading-stat">
             <div class="num">10x</div>
-            <div class="label">Faster grading</div>
+            <div class="label" data-i18n="grading.stat1">Faster grading</div>
           </div>
           <div class="grading-stat">
             <div class="num">100%</div>
-            <div class="label">Human-reviewed</div>
+            <div class="label" data-i18n="grading.stat2">Human-reviewed</div>
           </div>
         </div>
       </div>
@@ -2068,28 +2128,28 @@ footer {
             <div class="grading-card-icon">
               <svg width="16" height="16" fill="none" stroke="var(--accent-primary)" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
             </div>
-            <span>grading pipeline</span>
+            <span data-i18n="grading.pipeline">grading pipeline</span>
           </div>
           <ol class="grading-step-list">
             <li>
               <span class="grading-step-num">1</span>
-              <span>Scrape all essay submissions from Moodle assignment</span>
+              <span data-i18n="grading.step1">Scrape all essay submissions from Moodle assignment</span>
             </li>
             <li>
               <span class="grading-step-num">2</span>
-              <span>Load GIFT rubric for structured grading criteria</span>
+              <span data-i18n="grading.step2">Load GIFT rubric for structured grading criteria</span>
             </li>
             <li>
               <span class="grading-step-num">3</span>
-              <span>AI grades each submission with detailed feedback</span>
+              <span data-i18n="grading.step3">AI grades each submission with detailed feedback</span>
             </li>
             <li>
               <span class="grading-step-num">4</span>
-              <span>Review results in grading.json &mdash; edit any grade</span>
+              <span data-i18n-html="grading.step4">Review results in grading.json &mdash; edit any grade</span>
             </li>
             <li>
               <span class="grading-step-num">5</span>
-              <span>Submit approved grades back to Moodle with <code style="color:var(--accent-primary);font-family:var(--font-mono);font-size:0.78rem;">--live</code></span>
+              <span data-i18n-html="grading.step5">Submit approved grades back to Moodle with <code style="color:var(--accent-primary);font-family:var(--font-mono);font-size:0.78rem;">--live</code></span>
             </li>
           </ol>
         </div>
@@ -2102,16 +2162,16 @@ footer {
 <section class="cta-section">
   <div class="cta-box" data-reveal>
     <div class="cta-glow"></div>
-    <h2>Support this project</h2>
-    <p>If these plugins save you time, consider sponsoring to support ongoing development and new features.</p>
+    <h2 data-i18n="cta.title">Support this project</h2>
+    <p data-i18n="cta.desc">If these plugins save you time, consider sponsoring to support ongoing development and new features.</p>
     <div class="cta-actions">
       <a href="https://github.com/sponsors/rudini" target="_blank" rel="noopener" class="btn-primary">
         <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        Sponsor on GitHub
+        <span data-i18n="cta.sponsor">Sponsor on GitHub</span>
       </a>
       <a href="https://github.com/rudini/claude-edu-plugins" target="_blank" rel="noopener" class="btn-secondary">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
-        Star on GitHub
+        <span data-i18n="cta.star">Star on GitHub</span>
       </a>
     </div>
   </div>
@@ -2133,7 +2193,7 @@ footer {
         <li><a href="https://github.com/sponsors/rudini" target="_blank" rel="noopener">Sponsor</a></li>
       </ul>
     </div>
-    <div class="footer-right">
+    <div class="footer-right" data-i18n="footer.tagline">
       Built for educators, by educators.
     </div>
   </div>
@@ -2147,23 +2207,23 @@ footer {
 <!-- FEEDBACK MODAL -->
 <div class="feedback-overlay" id="feedbackOverlay" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
   <div class="feedback-modal">
-    <h3 id="feedbackTitle">Send Feedback</h3>
-    <p class="feedback-desc">Help us improve! Your feedback opens as a GitHub issue.</p>
+    <h3 id="feedbackTitle" data-i18n="fb.title">Send Feedback</h3>
+    <p class="feedback-desc" data-i18n="fb.desc">Help us improve! Your feedback opens as a GitHub issue.</p>
 
     <div class="feedback-categories" role="radiogroup" aria-label="Feedback category">
-      <button class="feedback-cat active" data-category="feedback" role="radio" aria-checked="true" type="button">General</button>
-      <button class="feedback-cat" data-category="bug" role="radio" aria-checked="false" type="button">Bug</button>
-      <button class="feedback-cat" data-category="enhancement" role="radio" aria-checked="false" type="button">Feature</button>
+      <button class="feedback-cat active" data-category="feedback" role="radio" aria-checked="true" type="button" data-i18n="fb.general">General</button>
+      <button class="feedback-cat" data-category="bug" role="radio" aria-checked="false" type="button" data-i18n="fb.bug">Bug</button>
+      <button class="feedback-cat" data-category="enhancement" role="radio" aria-checked="false" type="button" data-i18n="fb.feature">Feature</button>
     </div>
 
-    <label for="feedbackText" class="sr-only">Your feedback</label>
-    <textarea id="feedbackText" class="feedback-textarea" placeholder="What's on your mind?" maxlength="2000" rows="5"></textarea>
+    <label for="feedbackText" class="sr-only" data-i18n="fb.label">Your feedback</label>
+    <textarea id="feedbackText" class="feedback-textarea" placeholder="What's on your mind?" data-i18n-placeholder="fb.placeholder" maxlength="2000" rows="5"></textarea>
     <div class="feedback-counter"><span id="feedbackCount">0</span> / 2,000</div>
 
     <div class="feedback-actions">
-      <button class="feedback-cancel" id="feedbackCancel" type="button">Cancel</button>
+      <button class="feedback-cancel" id="feedbackCancel" type="button" data-i18n="fb.cancel">Cancel</button>
       <button class="feedback-submit" id="feedbackSubmit" type="button" disabled>
-        Open on GitHub
+        <span data-i18n="fb.submit">Open on GitHub</span>
         <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
       </button>
     </div>
@@ -2351,6 +2411,254 @@ document.addEventListener('mousemove', (e) => {
     submitBtn.disabled = true;
     closeFeedback();
   });
+})();
+
+// ─── LANGUAGE SWITCHER (i18n) ───
+(function() {
+  var STYLE_LIVE = 'color:var(--accent-primary);font-family:var(--font-mono);font-size:0.75rem;';
+  var STYLE_LIVE2 = 'color:var(--accent-primary);font-family:var(--font-mono);font-size:0.78rem;';
+
+  var I18N = {
+    en: {
+      'nav.demo': 'Demo', 'nav.news': 'News', 'nav.plugins': 'Plugins', 'nav.install': 'Install', 'nav.compatibility': 'Compatibility', 'nav.grading': 'AI Grading',
+      'hero.badge': 'Open Source · MIT License',
+      'hero.title': 'Teach smarter with<br><em>AI-powered</em> education tools',
+      'hero.sub': 'Claude Code plugins for Moodle course management and Kahoot quiz creation. Manage your entire LMS from the command line, powered by any AI coding tool.',
+      'hero.install': 'Install Now', 'hero.demo': 'Watch Demo', 'hero.github': 'View on GitHub',
+      'video.badge': 'See it in action', 'video.title': 'From CLI to classroom in seconds',
+      'video.subtitle': 'Watch a Stranger Things quiz get created, launched, and played — all from the terminal.',
+      'news.label': "What's New", 'news.title': 'Latest updates', 'news.tag': 'New', 'news.date': 'May 1, 2026',
+      'news2.tag': 'New', 'news2.date': 'June 16, 2026',
+      'news2.cardTitle': 'Assignment grading &amp; gradebook commands',
+      'news2.p1': 'The Moodle skill now grades assignments and shapes the gradebook end to end from the CLI — list submissions, push grades and feedback, and organize weighted categories without opening a browser.',
+      'news2.step1': '<code>assign-subs</code> / <code>assign-grades</code> — list submissions and apply grades and feedback for a <code>mod/assign</code> activity.',
+      'news2.step2': '<code>gradebook-create-category</code> / <code>gradebook-set-weights</code> — build weighted gradebook categories and move items into them.',
+      'news2.step3': '<code>assign-grading.js</code> — a generic grading helper with a plugin-friendly output dir.',
+      'news2.p2': 'Also: 8 new MCP tools in the edu-plugins server (43 total), and all scripts translated to English-only output.',
+      'news.cardTitle': 'Course round-trip: download → edit → re-upload',
+      'news.p1': 'The Moodle skill can now mirror a whole course to a local, round-trip-friendly folder tree, edit it locally, and append everything as new sections to a target course — all from the CLI, with dry-run by default.',
+      'news.step1': '<code>download-course.js</code> — mirrors the source course (sections, activities, summaries, files) into <code>./kurs/</code>.',
+      'news.step2': '<code>upload-course.js</code> — prints the exact <code>moodle-updater.js</code> commands that would re-create the course.',
+      'news.step3': '<code>execute-upload.js --live</code> — append-only uploader; existing sections in the target course are never touched.',
+      'news.p2': 'Also new: the <code>add-section</code> command in <code>moodle-updater.js</code> for appending a single empty section.',
+      'plugins.label': 'Plugins', 'plugins.title': 'Two tools, one mission',
+      'plugins.desc': 'Everything you need to manage your educational content, directly from your AI-powered terminal.',
+      'moodle.desc': 'Full course management from your terminal. Create, update, and organize activities, sections, quizzes and more — no browser needed.',
+      'moodle.f1': 'Create & manage activities, pages, URLs, forums', 'moodle.f2': 'Quiz creation with GIFT question import', 'moodle.f3': 'Section management (move, rename, duplicate)', 'moodle.f4': 'AI-powered essay grading pipeline', 'moodle.f5': 'Label and page content editing', 'moodle.f6': 'Course round-trip: download → edit → re-upload', 'moodle.f7': 'Dry-run safety for all destructive ops',
+      'kahoot.desc': 'Create engaging quizzes from structured JSON definitions. Preview, validate, and publish directly to Kahoot.',
+      'kahoot.f1': 'JSON-based quiz definitions', 'kahoot.f2': 'Preview & validation before publishing', 'kahoot.f3': 'Dry-run mode with visual diff', 'kahoot.f4': 'List & manage existing quizzes', 'kahoot.f5': 'Auto-closing browser login (Edge/Chrome/Chromium)', 'kahoot.f6': 'AI can generate quiz JSON from any topic',
+      'install.label': 'Get Started', 'install.title': 'Set up in seconds', 'install.desc': 'Pick your AI tool and follow the steps.',
+      'cc.s1.h': 'Add the marketplace', 'cc.s1.p': 'Register the edu-plugins marketplace.',
+      'cc.s2.h': 'Install the plugins', 'cc.s2.p': 'Pick the skills you need — Moodle, Kahoot, or both.',
+      'cc.s3.h': 'Configure & teach', 'cc.s3.p': 'Log in and start managing your course.',
+      'mcp.clone.h': 'Clone & install', 'mcp.clone.p': 'Get the repo and install dependencies.',
+      'mcp.server.h': 'Add MCP server',
+      'mcp.server.p.vscode': 'Create <code>.vscode/mcp.json</code> in your project.',
+      'mcp.server.p.codex': 'Create <code>.codex/mcp.json</code> in your project.',
+      'mcp.server.p.settings': 'Go to <strong>Settings &gt; MCP</strong> and add the server.',
+      'mcp.server.p.gemini': 'Add to <code>~/.gemini/settings.json</code>.',
+      'mcp.use.h': 'Start using',
+      'mcp.use.p.copilot': 'Copilot can now call Moodle & Kahoot tools directly.',
+      'mcp.use.p.codex': 'Codex can now call all Moodle & Kahoot tools.',
+      'mcp.use.p.cursor': 'Cursor calls Moodle & Kahoot tools via MCP.',
+      'mcp.use.p.windsurf': 'Windsurf calls Moodle & Kahoot tools via MCP.',
+      'mcp.use.p.gemini': 'Gemini CLI calls Moodle & Kahoot tools via MCP.',
+      'compat.label': 'Compatibility', 'compat.title': 'Works with your favorite AI tool',
+      'compat.desc': 'Not just Claude Code. The underlying CLI scripts work with any AI tool that can execute shell commands.',
+      'compat.native': 'Native plugin', 'compat.mcp': 'MCP Server',
+      'arch.label': 'Architecture', 'arch.title': 'Simple, modular design',
+      'arch.desc': 'Any AI tool connects via MCP or CLI. The MCP server wraps all commands as structured tools.',
+      'arch.aiagents': 'AI Agents', 'arch.mcpserver': 'MCP Server', 'arch.mcpbox': 'mcp-edu-server.js — 31 structured tools', 'arch.cliscripts': 'CLI Scripts', 'arch.apis': 'APIs',
+      'safety.label': 'Safety', 'safety.title': 'Safety-first by design',
+      'safety.desc': 'Every destructive operation follows a three-step safety pattern. Nothing goes live without your explicit confirmation.',
+      'safety.s1.h': 'Dry Run', 'safety.s1.p': 'Preview all changes<br>before they happen',
+      'safety.s2.h': 'Confirm', 'safety.s2.p': 'Review output and<br>approve the changes',
+      'safety.s3.h': 'Go Live', 'safety.s3.p': 'Execute with the<br><code style="' + STYLE_LIVE + '">--live</code> flag',
+      'grading.label': 'Flagship Feature', 'grading.title': 'AI-powered<br><em>essay grading</em>',
+      'grading.desc': 'Scrape student submissions from Moodle, grade them with AI using GIFT rubrics, review the results, and submit grades back — all from your terminal.',
+      'grading.stat1': 'Faster grading', 'grading.stat2': 'Human-reviewed', 'grading.pipeline': 'grading pipeline',
+      'grading.step1': 'Scrape all essay submissions from Moodle assignment', 'grading.step2': 'Load GIFT rubric for structured grading criteria', 'grading.step3': 'AI grades each submission with detailed feedback',
+      'grading.step4': 'Review results in grading.json — edit any grade',
+      'grading.step5': 'Submit approved grades back to Moodle with <code style="' + STYLE_LIVE2 + '">--live</code>',
+      'cta.title': 'Support this project', 'cta.desc': 'If these plugins save you time, consider sponsoring to support ongoing development and new features.',
+      'cta.sponsor': 'Sponsor on GitHub', 'cta.star': 'Star on GitHub',
+      'footer.tagline': 'Built for educators, by educators.', 'skip': 'Skip to content',
+      'fb.title': 'Send Feedback', 'fb.desc': 'Help us improve! Your feedback opens as a GitHub issue.',
+      'fb.general': 'General', 'fb.bug': 'Bug', 'fb.feature': 'Feature', 'fb.label': 'Your feedback', 'fb.placeholder': "What's on your mind?", 'fb.submit': 'Open on GitHub', 'fb.cancel': 'Cancel'
+    },
+    de: {
+      'nav.demo': 'Demo', 'nav.news': 'Neuigkeiten', 'nav.plugins': 'Plugins', 'nav.install': 'Installation', 'nav.compatibility': 'Kompatibilität', 'nav.grading': 'KI-Bewertung',
+      'hero.badge': 'Open Source · MIT-Lizenz',
+      'hero.title': 'Unterrichten Sie smarter mit<br><em>KI-gestützten</em> Bildungstools',
+      'hero.sub': 'Claude-Code-Plugins für die Moodle-Kursverwaltung und Kahoot-Quiz-Erstellung. Verwalten Sie Ihr gesamtes LMS über die Kommandozeile – mit jedem KI-Coding-Tool.',
+      'hero.install': 'Jetzt installieren', 'hero.demo': 'Demo ansehen', 'hero.github': 'Auf GitHub ansehen',
+      'video.badge': 'In Aktion sehen', 'video.title': 'Von der CLI ins Klassenzimmer in Sekunden',
+      'video.subtitle': 'Sehen Sie, wie ein Stranger-Things-Quiz erstellt, gestartet und gespielt wird – alles über das Terminal.',
+      'news.label': 'Neuigkeiten', 'news.title': 'Neueste Updates', 'news.tag': 'Neu', 'news.date': '1. Mai 2026',
+      'news2.tag': 'Neu', 'news2.date': '16. Juni 2026',
+      'news2.cardTitle': 'Befehle zum Bewerten von Aufgaben &amp; für den Bewertungsbereich',
+      'news2.p1': 'Der Moodle-Skill bewertet jetzt Aufgaben und gestaltet den Bewertungsbereich durchgängig über die CLI – Abgaben auflisten, Bewertungen und Feedback eintragen und gewichtete Kategorien organisieren, ganz ohne Browser.',
+      'news2.step1': '<code>assign-subs</code> / <code>assign-grades</code> – listet Abgaben auf und trägt Bewertungen und Feedback für eine <code>mod/assign</code>-Aktivität ein.',
+      'news2.step2': '<code>gradebook-create-category</code> / <code>gradebook-set-weights</code> – erstellt gewichtete Kategorien im Bewertungsbereich und verschiebt Elemente dorthin.',
+      'news2.step3': '<code>assign-grading.js</code> – ein generisches Bewertungs-Hilfsskript mit einem plugin-freundlichen Ausgabeverzeichnis.',
+      'news2.p2': 'Außerdem: 8 neue MCP-Tools im edu-plugins-Server (insgesamt 43) und alle Skripte auf ausschließlich englische Ausgabe übersetzt.',
+      'news.cardTitle': 'Kurs-Roundtrip: herunterladen → bearbeiten → erneut hochladen',
+      'news.p1': 'Der Moodle-Skill kann jetzt einen ganzen Kurs in eine lokale, roundtrip-freundliche Ordnerstruktur spiegeln, ihn lokal bearbeiten und alles als neue Abschnitte an einen Zielkurs anhängen – alles über die CLI, standardmäßig im Dry-Run.',
+      'news.step1': '<code>download-course.js</code> – spiegelt den Quellkurs (Abschnitte, Aktivitäten, Zusammenfassungen, Dateien) nach <code>./kurs/</code>.',
+      'news.step2': '<code>upload-course.js</code> – gibt die exakten <code>moodle-updater.js</code>-Befehle aus, die den Kurs neu erstellen würden.',
+      'news.step3': '<code>execute-upload.js --live</code> – Uploader, der nur anhängt; bestehende Abschnitte im Zielkurs werden nie verändert.',
+      'news.p2': 'Ebenfalls neu: der Befehl <code>add-section</code> in <code>moodle-updater.js</code> zum Anhängen eines einzelnen leeren Abschnitts.',
+      'plugins.label': 'Plugins', 'plugins.title': 'Zwei Tools, eine Mission',
+      'plugins.desc': 'Alles, was Sie zur Verwaltung Ihrer Bildungsinhalte brauchen – direkt aus Ihrem KI-gestützten Terminal.',
+      'moodle.desc': 'Vollständige Kursverwaltung über Ihr Terminal. Aktivitäten, Abschnitte, Quizze und mehr erstellen, aktualisieren und organisieren – ganz ohne Browser.',
+      'moodle.f1': 'Aktivitäten, Seiten, URLs und Foren erstellen & verwalten', 'moodle.f2': 'Quiz-Erstellung mit GIFT-Fragenimport', 'moodle.f3': 'Abschnittsverwaltung (verschieben, umbenennen, duplizieren)', 'moodle.f4': 'KI-gestützte Pipeline zur Aufsatzbewertung', 'moodle.f5': 'Bearbeitung von Label- und Seiteninhalten', 'moodle.f6': 'Kurs-Roundtrip: herunterladen → bearbeiten → erneut hochladen', 'moodle.f7': 'Dry-Run-Sicherheit für alle kritischen Operationen',
+      'kahoot.desc': 'Erstellen Sie ansprechende Quizze aus strukturierten JSON-Definitionen. Vorschau, Validierung und Veröffentlichung direkt zu Kahoot.',
+      'kahoot.f1': 'JSON-basierte Quiz-Definitionen', 'kahoot.f2': 'Vorschau & Validierung vor der Veröffentlichung', 'kahoot.f3': 'Dry-Run-Modus mit visuellem Diff', 'kahoot.f4': 'Bestehende Quizze auflisten & verwalten', 'kahoot.f5': 'Browser-Login mit automatischem Schließen (Edge/Chrome/Chromium)', 'kahoot.f6': 'Die KI kann Quiz-JSON zu jedem Thema generieren',
+      'install.label': 'Erste Schritte', 'install.title': 'In Sekunden eingerichtet', 'install.desc': 'Wählen Sie Ihr KI-Tool und folgen Sie den Schritten.',
+      'cc.s1.h': 'Marketplace hinzufügen', 'cc.s1.p': 'Registrieren Sie den edu-plugins-Marketplace.',
+      'cc.s2.h': 'Plugins installieren', 'cc.s2.p': 'Wählen Sie die benötigten Skills – Moodle, Kahoot oder beide.',
+      'cc.s3.h': 'Konfigurieren & unterrichten', 'cc.s3.p': 'Melden Sie sich an und verwalten Sie Ihren Kurs.',
+      'mcp.clone.h': 'Klonen & installieren', 'mcp.clone.p': 'Repository holen und Abhängigkeiten installieren.',
+      'mcp.server.h': 'MCP-Server hinzufügen',
+      'mcp.server.p.vscode': 'Erstellen Sie <code>.vscode/mcp.json</code> in Ihrem Projekt.',
+      'mcp.server.p.codex': 'Erstellen Sie <code>.codex/mcp.json</code> in Ihrem Projekt.',
+      'mcp.server.p.settings': 'Gehen Sie zu <strong>Einstellungen &gt; MCP</strong> und fügen Sie den Server hinzu.',
+      'mcp.server.p.gemini': 'Zu <code>~/.gemini/settings.json</code> hinzufügen.',
+      'mcp.use.h': 'Loslegen',
+      'mcp.use.p.copilot': 'Copilot kann jetzt Moodle- & Kahoot-Tools direkt aufrufen.',
+      'mcp.use.p.codex': 'Codex kann jetzt alle Moodle- & Kahoot-Tools aufrufen.',
+      'mcp.use.p.cursor': 'Cursor ruft Moodle- & Kahoot-Tools über MCP auf.',
+      'mcp.use.p.windsurf': 'Windsurf ruft Moodle- & Kahoot-Tools über MCP auf.',
+      'mcp.use.p.gemini': 'Gemini CLI ruft Moodle- & Kahoot-Tools über MCP auf.',
+      'compat.label': 'Kompatibilität', 'compat.title': 'Funktioniert mit Ihrem Lieblings-KI-Tool',
+      'compat.desc': 'Nicht nur Claude Code. Die zugrunde liegenden CLI-Skripte funktionieren mit jedem KI-Tool, das Shell-Befehle ausführen kann.',
+      'compat.native': 'Natives Plugin', 'compat.mcp': 'MCP-Server',
+      'arch.label': 'Architektur', 'arch.title': 'Einfaches, modulares Design',
+      'arch.desc': 'Jedes KI-Tool verbindet sich über MCP oder CLI. Der MCP-Server kapselt alle Befehle als strukturierte Tools.',
+      'arch.aiagents': 'KI-Agenten', 'arch.mcpserver': 'MCP-Server', 'arch.mcpbox': 'mcp-edu-server.js – 31 strukturierte Tools', 'arch.cliscripts': 'CLI-Skripte', 'arch.apis': 'APIs',
+      'safety.label': 'Sicherheit', 'safety.title': 'Sicherheit zuerst – von Grund auf',
+      'safety.desc': 'Jede kritische Operation folgt einem dreistufigen Sicherheitsmuster. Nichts wird ohne Ihre ausdrückliche Bestätigung ausgeführt.',
+      'safety.s1.h': 'Dry Run', 'safety.s1.p': 'Alle Änderungen ansehen,<br>bevor sie passieren',
+      'safety.s2.h': 'Bestätigen', 'safety.s2.p': 'Ausgabe prüfen und<br>Änderungen freigeben',
+      'safety.s3.h': 'Live schalten', 'safety.s3.p': 'Mit dem Flag<br><code style="' + STYLE_LIVE + '">--live</code> ausführen',
+      'grading.label': 'Flaggschiff-Funktion', 'grading.title': 'KI-gestützte<br><em>Aufsatzbewertung</em>',
+      'grading.desc': 'Studierenden-Abgaben aus Moodle abrufen, mit KI anhand von GIFT-Rubriken bewerten, die Ergebnisse prüfen und Noten zurückschreiben – alles über Ihr Terminal.',
+      'grading.stat1': 'Schnelleres Bewerten', 'grading.stat2': 'Von Menschen geprüft', 'grading.pipeline': 'Bewertungs-Pipeline',
+      'grading.step1': 'Alle Aufsatzabgaben aus der Moodle-Aufgabe abrufen', 'grading.step2': 'GIFT-Rubrik für strukturierte Bewertungskriterien laden', 'grading.step3': 'Die KI bewertet jede Abgabe mit detailliertem Feedback',
+      'grading.step4': 'Ergebnisse in grading.json prüfen – jede Note bearbeiten',
+      'grading.step5': 'Freigegebene Noten mit <code style="' + STYLE_LIVE2 + '">--live</code> an Moodle zurückschreiben',
+      'cta.title': 'Dieses Projekt unterstützen', 'cta.desc': 'Wenn diese Plugins Ihnen Zeit sparen, unterstützen Sie die weitere Entwicklung und neue Funktionen mit einem Sponsoring.',
+      'cta.sponsor': 'Auf GitHub sponsern', 'cta.star': 'Auf GitHub mit Stern markieren',
+      'footer.tagline': 'Von Lehrenden für Lehrende entwickelt.', 'skip': 'Zum Inhalt springen',
+      'fb.title': 'Feedback senden', 'fb.desc': 'Helfen Sie uns, besser zu werden! Ihr Feedback wird als GitHub-Issue geöffnet.',
+      'fb.general': 'Allgemein', 'fb.bug': 'Fehler', 'fb.feature': 'Funktion', 'fb.label': 'Ihr Feedback', 'fb.placeholder': 'Was beschäftigt Sie?', 'fb.submit': 'Auf GitHub öffnen', 'fb.cancel': 'Abbrechen'
+    },
+    fr: {
+      'nav.demo': 'Démo', 'nav.news': 'Actualités', 'nav.plugins': 'Plugins', 'nav.install': 'Installation', 'nav.compatibility': 'Compatibilité', 'nav.grading': 'Correction IA',
+      'hero.badge': 'Open Source · Licence MIT',
+      'hero.title': 'Enseignez plus intelligemment avec<br>des outils éducatifs <em>propulsés par l’IA</em>',
+      'hero.sub': 'Des plugins Claude Code pour la gestion de cours Moodle et la création de quiz Kahoot. Gérez tout votre LMS depuis la ligne de commande, avec n’importe quel outil de codage IA.',
+      'hero.install': 'Installer maintenant', 'hero.demo': 'Voir la démo', 'hero.github': 'Voir sur GitHub',
+      'video.badge': 'Voir en action', 'video.title': 'De la CLI à la salle de classe en quelques secondes',
+      'video.subtitle': 'Regardez un quiz Stranger Things être créé, lancé et joué — le tout depuis le terminal.',
+      'news.label': 'Actualités', 'news.title': 'Dernières mises à jour', 'news.tag': 'Nouveau', 'news.date': '1 mai 2026',
+      'news2.tag': 'Nouveau', 'news2.date': '16 juin 2026',
+      'news2.cardTitle': 'Commandes de notation des devoirs &amp; du carnet de notes',
+      'news2.p1': 'Le skill Moodle note désormais les devoirs et structure le carnet de notes de bout en bout depuis la CLI — lister les remises, saisir les notes et les retours, et organiser des catégories pondérées sans ouvrir de navigateur.',
+      'news2.step1': '<code>assign-subs</code> / <code>assign-grades</code> — liste les remises et applique les notes et retours pour une activité <code>mod/assign</code>.',
+      'news2.step2': '<code>gradebook-create-category</code> / <code>gradebook-set-weights</code> — crée des catégories pondérées dans le carnet de notes et y déplace les éléments.',
+      'news2.step3': '<code>assign-grading.js</code> — un utilitaire de notation générique avec un répertoire de sortie adapté aux plugins.',
+      'news2.p2': 'Aussi : 8 nouveaux outils MCP dans le serveur edu-plugins (43 au total), et tous les scripts traduits en sortie uniquement en anglais.',
+      'news.cardTitle': 'Aller-retour de cours : télécharger → modifier → re-téléverser',
+      'news.p1': 'Le skill Moodle peut désormais répliquer un cours entier dans une arborescence locale propice aux allers-retours, le modifier localement et tout ajouter en tant que nouvelles sections à un cours cible — le tout depuis la CLI, en dry-run par défaut.',
+      'news.step1': '<code>download-course.js</code> — réplique le cours source (sections, activités, résumés, fichiers) dans <code>./kurs/</code>.',
+      'news.step2': '<code>upload-course.js</code> — affiche les commandes <code>moodle-updater.js</code> exactes qui recréeraient le cours.',
+      'news.step3': '<code>execute-upload.js --live</code> — téléverseur en ajout seul ; les sections existantes du cours cible ne sont jamais touchées.',
+      'news.p2': 'Également nouveau : la commande <code>add-section</code> dans <code>moodle-updater.js</code> pour ajouter une seule section vide.',
+      'plugins.label': 'Plugins', 'plugins.title': 'Deux outils, une mission',
+      'plugins.desc': 'Tout ce qu’il vous faut pour gérer vos contenus pédagogiques, directement depuis votre terminal propulsé par l’IA.',
+      'moodle.desc': 'Gestion complète des cours depuis votre terminal. Créez, mettez à jour et organisez activités, sections, quiz et plus encore — sans navigateur.',
+      'moodle.f1': 'Créer & gérer activités, pages, URL et forums', 'moodle.f2': 'Création de quiz avec import de questions GIFT', 'moodle.f3': 'Gestion des sections (déplacer, renommer, dupliquer)', 'moodle.f4': 'Pipeline de correction de copies propulsé par l’IA', 'moodle.f5': 'Édition du contenu des étiquettes et des pages', 'moodle.f6': 'Aller-retour de cours : télécharger → modifier → re-téléverser', 'moodle.f7': 'Sécurité dry-run pour toutes les opérations destructrices',
+      'kahoot.desc': 'Créez des quiz attractifs à partir de définitions JSON structurées. Prévisualisez, validez et publiez directement sur Kahoot.',
+      'kahoot.f1': 'Définitions de quiz au format JSON', 'kahoot.f2': 'Prévisualisation & validation avant publication', 'kahoot.f3': 'Mode dry-run avec diff visuel', 'kahoot.f4': 'Lister & gérer les quiz existants', 'kahoot.f5': 'Connexion navigateur à fermeture automatique (Edge/Chrome/Chromium)', 'kahoot.f6': 'L’IA peut générer le JSON d’un quiz sur n’importe quel sujet',
+      'install.label': 'Démarrer', 'install.title': 'Configuré en quelques secondes', 'install.desc': 'Choisissez votre outil IA et suivez les étapes.',
+      'cc.s1.h': 'Ajouter le marketplace', 'cc.s1.p': 'Enregistrez le marketplace edu-plugins.',
+      'cc.s2.h': 'Installer les plugins', 'cc.s2.p': 'Choisissez les skills dont vous avez besoin — Moodle, Kahoot, ou les deux.',
+      'cc.s3.h': 'Configurer & enseigner', 'cc.s3.p': 'Connectez-vous et commencez à gérer votre cours.',
+      'mcp.clone.h': 'Cloner & installer', 'mcp.clone.p': 'Récupérez le dépôt et installez les dépendances.',
+      'mcp.server.h': 'Ajouter le serveur MCP',
+      'mcp.server.p.vscode': 'Créez <code>.vscode/mcp.json</code> dans votre projet.',
+      'mcp.server.p.codex': 'Créez <code>.codex/mcp.json</code> dans votre projet.',
+      'mcp.server.p.settings': 'Allez dans <strong>Paramètres &gt; MCP</strong> et ajoutez le serveur.',
+      'mcp.server.p.gemini': 'Ajoutez à <code>~/.gemini/settings.json</code>.',
+      'mcp.use.h': 'Commencer à utiliser',
+      'mcp.use.p.copilot': 'Copilot peut désormais appeler directement les outils Moodle & Kahoot.',
+      'mcp.use.p.codex': 'Codex peut désormais appeler tous les outils Moodle & Kahoot.',
+      'mcp.use.p.cursor': 'Cursor appelle les outils Moodle & Kahoot via MCP.',
+      'mcp.use.p.windsurf': 'Windsurf appelle les outils Moodle & Kahoot via MCP.',
+      'mcp.use.p.gemini': 'Gemini CLI appelle les outils Moodle & Kahoot via MCP.',
+      'compat.label': 'Compatibilité', 'compat.title': 'Fonctionne avec votre outil IA préféré',
+      'compat.desc': 'Pas seulement Claude Code. Les scripts CLI sous-jacents fonctionnent avec tout outil IA capable d’exécuter des commandes shell.',
+      'compat.native': 'Plugin natif', 'compat.mcp': 'Serveur MCP',
+      'arch.label': 'Architecture', 'arch.title': 'Conception simple et modulaire',
+      'arch.desc': 'Tout outil IA se connecte via MCP ou CLI. Le serveur MCP encapsule toutes les commandes sous forme d’outils structurés.',
+      'arch.aiagents': 'Agents IA', 'arch.mcpserver': 'Serveur MCP', 'arch.mcpbox': 'mcp-edu-server.js — 31 outils structurés', 'arch.cliscripts': 'Scripts CLI', 'arch.apis': 'API',
+      'safety.label': 'Sécurité', 'safety.title': 'La sécurité avant tout, par conception',
+      'safety.desc': 'Chaque opération destructrice suit un schéma de sécurité en trois étapes. Rien n’est appliqué sans votre confirmation explicite.',
+      'safety.s1.h': 'Dry Run', 'safety.s1.p': 'Prévisualisez tous les changements<br>avant qu’ils ne surviennent',
+      'safety.s2.h': 'Confirmer', 'safety.s2.p': 'Vérifiez la sortie et<br>approuvez les changements',
+      'safety.s3.h': 'Passer en live', 'safety.s3.p': 'Exécutez avec le drapeau<br><code style="' + STYLE_LIVE + '">--live</code>',
+      'grading.label': 'Fonction phare', 'grading.title': 'Correction de copies<br><em>propulsée par l’IA</em>',
+      'grading.desc': 'Récupérez les copies des étudiants depuis Moodle, corrigez-les avec l’IA à l’aide de rubriques GIFT, examinez les résultats et renvoyez les notes — le tout depuis votre terminal.',
+      'grading.stat1': 'Correction plus rapide', 'grading.stat2': 'Vérifié par un humain', 'grading.pipeline': 'pipeline de correction',
+      'grading.step1': 'Récupérer toutes les copies de la tâche Moodle', 'grading.step2': 'Charger la rubrique GIFT pour des critères de correction structurés', 'grading.step3': 'L’IA corrige chaque copie avec un retour détaillé',
+      'grading.step4': 'Examinez les résultats dans grading.json — modifiez toute note',
+      'grading.step5': 'Renvoyez les notes approuvées vers Moodle avec <code style="' + STYLE_LIVE2 + '">--live</code>',
+      'cta.title': 'Soutenir ce projet', 'cta.desc': 'Si ces plugins vous font gagner du temps, envisagez un parrainage pour soutenir le développement continu et les nouvelles fonctionnalités.',
+      'cta.sponsor': 'Parrainer sur GitHub', 'cta.star': 'Mettre une étoile sur GitHub',
+      'footer.tagline': 'Conçu pour les enseignants, par des enseignants.', 'skip': 'Aller au contenu',
+      'fb.title': 'Envoyer un retour', 'fb.desc': 'Aidez-nous à nous améliorer ! Votre retour s’ouvre sous forme d’issue GitHub.',
+      'fb.general': 'Général', 'fb.bug': 'Bug', 'fb.feature': 'Fonctionnalité', 'fb.label': 'Votre retour', 'fb.placeholder': 'Qu’avez-vous en tête ?', 'fb.submit': 'Ouvrir sur GitHub', 'fb.cancel': 'Annuler'
+    }
+  };
+
+  var SUPPORTED = ['en', 'de', 'fr'];
+
+  function applyLang(lang) {
+    if (SUPPORTED.indexOf(lang) === -1) lang = 'en';
+    var dict = I18N[lang];
+    document.querySelectorAll('[data-i18n]').forEach(function(el) {
+      var v = dict[el.getAttribute('data-i18n')];
+      if (v != null) el.textContent = v;
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function(el) {
+      var v = dict[el.getAttribute('data-i18n-html')];
+      if (v != null) el.innerHTML = v;
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el) {
+      var v = dict[el.getAttribute('data-i18n-placeholder')];
+      if (v != null) el.setAttribute('placeholder', v);
+    });
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.lang-btn').forEach(function(b) {
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+    try { localStorage.setItem('lang', lang); } catch (e) {}
+  }
+
+  function detectLang() {
+    var stored;
+    try { stored = localStorage.getItem('lang'); } catch (e) {}
+    if (stored && SUPPORTED.indexOf(stored) !== -1) return stored;
+    var nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    return SUPPORTED.indexOf(nav) !== -1 ? nav : 'en';
+  }
+
+  document.querySelectorAll('.lang-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() { applyLang(btn.dataset.lang); });
+  });
+
+  applyLang(detectLang());
 })();
 </script>
 
