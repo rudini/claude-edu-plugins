@@ -40,7 +40,7 @@ const onlySection = (() => {
 })();
 
 if (!existsSync(join(kursDir, 'course.json'))) {
-  console.error(`Kein course.json in ${kursDir}`);
+  console.error(`No course.json in ${kursDir}`);
   process.exit(1);
 }
 
@@ -60,7 +60,7 @@ function run(cmdArgs, { capture = false } = {}) {
       encoding: 'utf-8',
     });
   } catch (err) {
-    console.error(`    ✗ Fehler: ${err.message?.split('\n')[0]}`);
+    console.error(`    ✗ Error: ${err.message?.split('\n')[0]}`);
     throw err;
   }
 }
@@ -94,17 +94,17 @@ function quote(s) {
 
 async function uploadSection(srcSecDir) {
   const sec = readJson(join(srcSecDir, 'section.json'));
-  console.log(`\n========== Source Section ${String(sec.number).padStart(2)}: ${sec.title} (${sec.activityCount} Aktivitäten) ==========`);
+  console.log(`\n========== Source Section ${String(sec.number).padStart(2)}: ${sec.title} (${sec.activityCount} activities) ==========`);
 
   // 1. Snapshot existing section IDs
-  console.log('  → Status vorher abfragen');
+  console.log('  → Query status beforehand');
   const beforeOut = structure();
   const beforeIds = new Set(
     [...beforeOut.matchAll(/ID:\s+(\d+)/g)].map(m => parseInt(m[1]))
   );
 
   // 2. Add a new empty section
-  console.log('  → Neue leere Section anlegen (add-section)');
+  console.log('  → Create new empty section (add-section)');
   run('add-section');
 
   // 3. Find new section
@@ -112,19 +112,19 @@ async function uploadSection(srcSecDir) {
   if (live) {
     const afterOut = structure();
     newSec = findNewSection(beforeIds, afterOut);
-    if (!newSec) throw new Error('Neue Section nach duplicate-section nicht gefunden');
-    console.log(`  → Neue Section: number=${newSec.number}, id=${newSec.id}`);
+    if (!newSec) throw new Error('New section not found after duplicate-section');
+    console.log(`  → New section: number=${newSec.number}, id=${newSec.id}`);
   } else {
     newSec = { number: '<NN>', id: '<ID>' };
   }
 
   // 4. Rename
-  console.log('  → Section umbenennen');
+  console.log('  → Rename section');
   run(`rename-section ${newSec.id} ${quote(sec.title)}`);
 
   // 5. Section summary
   if (existsSync(join(srcSecDir, 'summary.md'))) {
-    console.log('  → Section-Summary setzen');
+    console.log('  → Set section summary');
     const rel = join(srcSecDir, 'summary.md');
     run(`update-summary ${newSec.id} ${quote(rel)}`);
   }
@@ -148,7 +148,7 @@ async function uploadSection(srcSecDir) {
     const aDir = join(srcSecDir, ad);
     const act = readJson(join(aDir, 'activity.json'));
     const tag = `[${act.type} #${act.id}] ${act.name}`;
-    // Prefer raw HTML for verlustfreien Round-Trip; fall back to MD for edits.
+    // Prefer raw HTML for a lossless round-trip; fall back to MD for edits.
     const contentMd = existsSync(join(aDir, 'content.html'))
       ? join(aDir, 'content.html')
       : (existsSync(join(aDir, 'content.md')) ? join(aDir, 'content.md') : null);
@@ -173,7 +173,7 @@ async function uploadSection(srcSecDir) {
     }
 
     if (!cmd) {
-      console.log(`  · SKIP ${tag} (kein passender Befehl / Inhalt fehlt)`);
+      console.log(`  · SKIP ${tag} (no matching command / content missing)`);
       skipCount++;
       continue;
     }
@@ -190,7 +190,7 @@ async function uploadSection(srcSecDir) {
 
   // 7. Apply indent + visibility to the just-created modules.
   if (live && createdActivities.length > 0) {
-    console.log('  → Einrückungen / Sichtbarkeit anwenden');
+    console.log('  → Apply indentation / visibility');
     const stateAfter = structure();
     const re = new RegExp(`Section\\s+${newSec.number}\\s+\\(ID:\\s+${newSec.id}\\):[^\\n]*\\n\\s*Modules:\\s*([0-9, ]+)`);
     const m = stateAfter.match(re);
@@ -199,7 +199,7 @@ async function uploadSection(srcSecDir) {
     const newCmids = cmListAfter.filter(id => !beforeSet.has(id));
 
     if (newCmids.length !== createdActivities.length) {
-      console.log(`  ⚠ erwartete ${createdActivities.length} neue Modules, gefunden ${newCmids.length} — Indent/Hide übersprungen`);
+      console.log(`  ⚠ expected ${createdActivities.length} new modules, found ${newCmids.length} — indent/hide skipped`);
     } else {
       for (let i = 0; i < createdActivities.length; i++) {
         const src = createdActivities[i];
@@ -215,14 +215,14 @@ async function uploadSection(srcSecDir) {
     }
   }
 
-  console.log(`  → Section fertig: ok=${okCount}, skip=${skipCount}, fail=${failCount}`);
+  console.log(`  → Section done: ok=${okCount}, skip=${skipCount}, fail=${failCount}`);
   return { okCount, skipCount, failCount };
 }
 
 async function main() {
   console.log(`Mode: ${live ? 'LIVE' : 'DRY RUN'}`);
   console.log(`Source: ${kursDir}`);
-  console.log(`Target: ${process.env.MOODLE_URL || ''} course ${process.env.COURSE_ID || ''} (aus .env)`);
+  console.log(`Target: ${process.env.MOODLE_URL || ''} course ${process.env.COURSE_ID || ''} (from .env)`);
 
   const sections = listDirs(kursDir).filter(d => /^\d{2}-/.test(d));
   const filtered = onlySection
@@ -230,7 +230,7 @@ async function main() {
     : sections;
 
   if (filtered.length === 0) {
-    console.error('Keine passenden Sections gefunden.');
+    console.error('No matching sections found.');
     process.exit(1);
   }
 
@@ -241,9 +241,9 @@ async function main() {
   }
 
   console.log('\n=========================================');
-  console.log(`Sections verarbeitet: ${filtered.length}`);
-  console.log(`Aktivitäten: ok=${totals.ok}, skip=${totals.skip}, fail=${totals.fail}`);
-  if (!live) console.log('DRY RUN — keine Änderungen. Mit --live tatsächlich ausführen.');
+  console.log(`Sections processed: ${filtered.length}`);
+  console.log(`Activities: ok=${totals.ok}, skip=${totals.skip}, fail=${totals.fail}`);
+  if (!live) console.log('DRY RUN — no changes. Use --live to actually execute.');
 }
 
 main().catch(err => { console.error('FATAL:', err.message); process.exit(1); });

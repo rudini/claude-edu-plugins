@@ -171,7 +171,8 @@ test('pMapLimit: empty input', async () => {
 });
 
 // --- parseQuizConfig ---
-test('parseQuizConfig: parses German attempts and time limit (Minuten)', () => {
+test('parseQuizConfig: parses German attempts and time limit (minutes)', () => {
+  // fixture / expected value — do not translate (German Moodle quiz info UI)
   const html = `<html><body><div class="box quizinfo">
     Versuche: 3
     Zeitbegrenzung: 45 Minuten
@@ -182,7 +183,8 @@ test('parseQuizConfig: parses German attempts and time limit (Minuten)', () => {
   assert.equal(cfg.seb, false);
 });
 
-test('parseQuizConfig: parses Stunden as hours', () => {
+test('parseQuizConfig: parses German hours (Stunden)', () => {
+  // fixture / expected value — do not translate (German Moodle quiz info UI)
   const html = `<div class="box quizinfo">Zeitbegrenzung: 2 Stunden</div>`;
   const cfg = parseQuizConfig(html, 'T', 'https://m');
   assert.equal(cfg.timeLimit, 2 * 3600);

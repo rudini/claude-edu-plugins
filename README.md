@@ -58,6 +58,8 @@ Use `--browser msedge` or `--browser chrome` if your org requires a specific bro
 | Sections | `add-section`, `delete-section`, `duplicate-section`, `move-section`, `rename-section` | Manage sections |
 | Quiz | `import-gift`, `add-questions-to-quiz`, `delete-quiz-questions` | Quiz management |
 | Grading | `grade-essay scrape`, `grade-essay submit` | AI essay grading |
+| Assignment | `assign-students`, `assign-subs`, `assign-grades`, `assign-submit` | List/download submissions, read/write assignment grades |
+| Gradebook | `gradebook`, `gradebook-create-category`, `gradebook-set-weights`, `gradebook-move-to-category` | Inspect and manage the gradebook tree |
 | Diagnostic | `dump-form`, `dump-grading` | Debug tools |
 
 ### Course Round-Trip (download → edit → re-upload)

@@ -170,7 +170,7 @@ This repository includes a ready-to-use MCP server at `plugins/mcp-server/mcp-ed
 
 ### Available MCP Tools
 
-The server exposes 35 tools:
+The server exposes 43 tools:
 
 | Tool | Description |
 |------|-------------|
@@ -201,6 +201,14 @@ The server exposes 35 tools:
 | `moodle_delete_quiz_questions` | Delete quiz questions |
 | `moodle_add_questions_to_quiz` | Add questions to quiz |
 | `moodle_grade_essay` | AI-assisted essay grading |
+| `moodle_assign_students` | List assignment participants + submission status |
+| `moodle_assign_subs` | Download assignment submissions (text + files) |
+| `moodle_assign_grades` | Read current grade per participant |
+| `moodle_assign_submit` | Write points + comments back to an assignment |
+| `moodle_gradebook` | Show gradebook tree with item IDs + weights |
+| `moodle_gradebook_create_category` | Create a grade category |
+| `moodle_gradebook_set_weights` | Set gradebook weight overrides |
+| `moodle_gradebook_move_to_category` | Move an activity into a grade category |
 | `moodle_download_course` | Mirror course into local round-trip tree |
 | `moodle_upload_course_plan` | Print plan to re-upload tree to target course |
 | `moodle_execute_upload` | Append-only re-upload of tree to target course |
@@ -232,7 +240,9 @@ To manage the Moodle course, use the CLI tool:
 Available commands: structure, list-activities <sectionId>, create-url <sectionId> <name> <url>,
 create-page <sectionId> <name> <content.md>, create-quiz <sectionId> <name>, import-gift <quizId> <file.gift>,
 update-label <cmid> <content.md>, update-page <cmid> <content.md>, delete-activity <cmid> --live,
-grade-essay <cmid> [--gift <path>] [--slot <num>] [--model <name>] [--live]
+grade-essay <cmid> [--gift <path>] [--slot <num>] [--model <name>] [--live],
+assign-students <cmid>, assign-subs <cmid> [--all], assign-grades <cmid>, assign-submit <cmid> --from <grades.json> [--live],
+gradebook, gradebook-create-category <name> [--weight N] [--live], gradebook-set-weights <id:weight ...> [--live], gradebook-move-to-category <cmid> <catId> [--live]
 
 Always do a dry-run first (without --live), show the output to the user,
 and only add --live after explicit confirmation.
@@ -264,7 +274,15 @@ Commands:
 - `create-quiz <sectionId> <configJson>` — create quiz from config
 - `import-gift <cmid> <file.gift>` — import GIFT-format questions
 - `delete-activity <cmid> --live` — delete (requires --live flag)
-- `grade-essay <cmid> [--gift <path>] [--slot <num>] [--live]` — AI grading
+- `grade-essay <cmid> [--gift <path>] [--slot <num>] [--live]` — AI essay grading
+- `assign-students <cmid>` — list participants + submission status
+- `assign-subs <cmid> [--all]` — download submissions (online text + files)
+- `assign-grades <cmid>` — read current grade per participant
+- `assign-submit <cmid> --from <grades.json> [--live]` — write points + comments back
+- `gradebook` — show gradebook tree with item IDs + weights
+- `gradebook-create-category <name> [--weight N] [--live]` — create a grade category
+- `gradebook-set-weights <id:weight ...> [--live]` — set weight overrides
+- `gradebook-move-to-category <cmid> <catId> [--live]` — move activity into a category
 
 ## Kahoot CLI
 Location: `plugins/kahoot-skill/scripts/kahoot-creator.js`

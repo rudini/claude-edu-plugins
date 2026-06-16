@@ -17,7 +17,7 @@ import { JSDOM } from 'jsdom';
 import { marked } from 'marked';
 import hljs from 'highlight.js/lib/core';
 import { markedHighlight } from 'marked-highlight';
-// Nur benoetigte Sprachen registrieren
+// Register only the languages we need
 import typescript from 'highlight.js/lib/languages/typescript';
 import javascript from 'highlight.js/lib/languages/javascript';
 import xml from 'highlight.js/lib/languages/xml';
@@ -118,7 +118,7 @@ async function moodleFetch(url, options = {}) {
         signal: controller.signal,
       });
       clearTimeout(timer);
-      if (!resp.ok) throw new Error(`HTTP ${resp.status} bei ${url}`);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} at ${url}`);
       return resp;
     } catch (err) {
       clearTimeout(timer);
@@ -126,7 +126,7 @@ async function moodleFetch(url, options = {}) {
         || err.cause?.code === 'ECONNREFUSED' || err.message === 'fetch failed';
       if (!isNetworkError || attempt === maxRetries) throw err;
       const delay = 1000 * Math.pow(2, attempt);
-      console.log(`  Retry ${attempt + 1}/${maxRetries}: ${err.message} (${delay}ms warten...)`);
+      console.log(`  Retry ${attempt + 1}/${maxRetries}: ${err.message} (waiting ${delay}ms...)`);
       await new Promise(r => setTimeout(r, delay));
     }
   }
@@ -136,32 +136,32 @@ async function fetchForm(url, formSelector, errorLabel) {
   const resp = await moodleFetch(url);
   const html = await resp.text();
   if (html.includes('login/index.php')) {
-    throw new Error('Session abgelaufen. Bitte neuen MoodleSession-Cookie setzen.');
+    throw new Error('Session expired. Please set a new MoodleSession cookie.');
   }
   const dom = new JSDOM(html);
   const doc = dom.window.document;
   const form = doc.querySelector(formSelector);
-  if (!form) throw new Error(`${errorLabel} nicht gefunden.`);
+  if (!form) throw new Error(`${errorLabel} not found.`);
   return { doc, form, dom, html };
 }
 
 function fetchEditForm(moduleId) {
   return fetchForm(
     `${MOODLE_URL}/course/modedit.php?update=${moduleId}&return=1`,
-    'form[action*="modedit.php"]', 'Edit-Formular');
+    'form[action*="modedit.php"]', 'Edit form');
 }
 
 function fetchSectionForm(sectionId) {
   return fetchForm(
     `${MOODLE_URL}/course/editsection.php?id=${sectionId}&sr=0`,
-    'form[action*="editsection.php"]', 'Section-Formular');
+    'form[action*="editsection.php"]', 'Section form');
 }
 
 function fetchAddForm(type, sectionNum, beforemod) {
   const beforeParam = beforemod ? `&beforemod=${beforemod}` : '';
   return fetchForm(
     `${MOODLE_URL}/course/modedit.php?add=${type}&course=${COURSE_ID}&section=${sectionNum}${beforeParam}&return=0&sr=0`,
-    'form[action*="modedit.php"]', `Add-${type}-Formular`);
+    'form[action*="modedit.php"]', `Add-${type} form`);
 }
 
 function getFormData(form) {
@@ -190,18 +190,18 @@ async function submitForm(url, formData) {
     if (html.includes('class="alert-danger"')) {
       const dom = new JSDOM(html);
       const error = dom.window.document.querySelector('.alert-danger');
-      throw new Error(`Moodle-Fehler: ${error?.textContent?.trim() || 'Unbekannt'}`);
+      throw new Error(`Moodle error: ${error?.textContent?.trim() || 'Unknown'}`);
     }
     // Check for validation errors (form re-displayed with error class)
     if (html.includes('class="error"') || html.includes('class="fitem has-danger"')) {
       const dom = new JSDOM(html);
       const errors = [...dom.window.document.querySelectorAll('.error, .has-danger .form-control-feedback')];
       const msgs = errors.map(e => e.textContent?.trim()).filter(Boolean).slice(0, 5);
-      throw new Error(`Formular-Validierungsfehler: ${msgs.join('; ') || 'Unbekannt (Formular nicht akzeptiert)'}`);
+      throw new Error(`Form validation error: ${msgs.join('; ') || 'Unknown (form not accepted)'}`);
     }
     // Generic: form was re-displayed (not redirected) without explicit errors
     if (html.includes('id="mform1"') || html.includes('_qf__')) {
-      console.log('  WARNUNG: Formular wurde nicht akzeptiert (kein Redirect, kein expliziter Fehler)');
+      console.log('  WARNING: Form was not accepted (no redirect, no explicit error)');
       return false;
     }
   }
@@ -218,7 +218,7 @@ async function getSesskey() {
   const resp = await moodleFetch(`${MOODLE_URL}/course/view.php?id=${COURSE_ID}`);
   const html = await resp.text();
   _sesskey = html.match(/"sesskey":"([^"]+)"/)?.[1];
-  if (!_sesskey) throw new Error('Sesskey nicht gefunden. Session abgelaufen?');
+  if (!_sesskey) throw new Error('Sesskey not found. Session expired?');
   return _sesskey;
 }
 
@@ -241,7 +241,7 @@ async function getCourseState() {
     }])
   });
   const result = await resp.json();
-  if (result[0]?.error) throw new Error(result[0].exception?.message || 'API-Fehler');
+  if (result[0]?.error) throw new Error(result[0].exception?.message || 'API error');
   _courseStateCache = JSON.parse(result[0].data);
   return _courseStateCache;
 }
@@ -263,15 +263,15 @@ async function courseFormatAction(action, ids, options = {}) {
     }])
   });
   const result = await resp.json();
-  if (result[0]?.error) throw new Error(`AJAX-Fehler (${action}): ${result[0].exception?.message || 'Unbekannt'}`);
+  if (result[0]?.error) throw new Error(`AJAX error (${action}): ${result[0].exception?.message || 'Unknown'}`);
   return result[0];
 }
 
-// --- Kursstruktur ---
+// --- Course structure ---
 
 async function showStructure() {
   const data = await getCourseState();
-  console.log(`\nKurs ${COURSE_ID}: ${data.section.length} Sections\n`);
+  console.log(`\nCourse ${COURSE_ID}: ${data.section.length} Sections\n`);
   console.log('-'.repeat(70));
   for (const section of data.section) {
     console.log(`Section ${String(section.number).padStart(2)} (ID: ${section.id}): ${section.title}`);
@@ -285,16 +285,16 @@ async function showStructure() {
 async function listActivities(sectionId) {
   const state = await getCourseState();
   const section = state.section.find(s => String(s.id) === String(sectionId));
-  if (!section) throw new Error(`Section mit ID ${sectionId} nicht gefunden.`);
+  if (!section) throw new Error(`Section with ID ${sectionId} not found.`);
 
   console.log(`\nSection ${section.number} (ID: ${section.id}): ${section.title}`);
-  console.log(`${section.cmlist.length} Aktivitaeten\n`);
+  console.log(`${section.cmlist.length} activities\n`);
   console.log('-'.repeat(70));
 
   for (const cmId of section.cmlist) {
     const cm = state.cm.find(m => m.id === cmId);
     if (!cm) {
-      console.log(`  ${cmId}: (nicht gefunden)`);
+      console.log(`  ${cmId}: (not found)`);
       continue;
     }
     const flags = [];
@@ -306,13 +306,13 @@ async function listActivities(sectionId) {
   console.log('-'.repeat(70));
 }
 
-// --- Show-Befehle ---
+// --- Show commands ---
 
 async function showLabel(moduleId) {
   const { form } = await fetchEditForm(moduleId);
   const content = form.querySelector('[name="introeditor[text]"]')?.value;
-  if (!content) throw new Error('introeditor[text] nicht gefunden');
-  const name = form.querySelector('[name="name"]')?.value || 'unbekannt';
+  if (!content) throw new Error('introeditor[text] not found');
+  const name = form.querySelector('[name="name"]')?.value || 'unknown';
   console.log(`\nLabel ${moduleId}: ${name}\n`);
   console.log('-'.repeat(70));
   console.log(content);
@@ -323,15 +323,15 @@ async function showPage(moduleId) {
   const { form } = await fetchEditForm(moduleId);
   const content = form.querySelector('[name="page[text]"]')?.value ||
                   form.querySelector('[name="introeditor[text]"]')?.value;
-  if (!content) throw new Error('Content-Feld nicht gefunden');
-  const name = form.querySelector('[name="name"]')?.value || 'unbekannt';
+  if (!content) throw new Error('Content field not found');
+  const name = form.querySelector('[name="name"]')?.value || 'unknown';
   console.log(`\nPage ${moduleId}: ${name}\n`);
   console.log('-'.repeat(70));
   console.log(content);
   console.log('-'.repeat(70));
 }
 
-// --- Update-Befehle ---
+// --- Update commands ---
 
 async function updateModuleContent(label, id, htmlFile, live, { fetchFn, fieldSelector, submitUrl }) {
   const neuerHtml = loadHtmlOrMd(htmlFile);
@@ -344,22 +344,22 @@ async function updateModuleContent(label, id, htmlFile, live, { fetchFn, fieldSe
   const contentField = typeof fieldSelector === 'string'
     ? form.querySelector(fieldSelector)
     : fieldSelector(form);
-  if (!contentField) throw new Error('Content-Feld nicht gefunden');
+  if (!contentField) throw new Error('Content field not found');
 
-  console.log('\nVORHER (Auszug):');
+  console.log('\nBEFORE (excerpt):');
   console.log(contentField.value.substring(0, 300));
-  console.log('\nNACHHER (Auszug):');
+  console.log('\nAFTER (excerpt):');
   console.log(neuerHtml.substring(0, 300));
 
   if (!live) {
-    console.log('\nDRY RUN - nichts geaendert. Mit --live ausfuehren zum Absenden.');
+    console.log('\nDRY RUN - nothing changed. Run with --live to submit.');
     return;
   }
 
   const formData = getFormData(form);
   formData.set(contentField.name, neuerHtml);
   await submitForm(`${MOODLE_URL}${submitUrl}`, formData);
-  console.log(`\n${label} erfolgreich aktualisiert!`);
+  console.log(`\n${label} updated successfully!`);
 }
 
 function updateLabel(moduleId, htmlFile, live) {
@@ -386,19 +386,19 @@ function updateSummary(sectionId, htmlFile, live) {
   });
 }
 
-// --- Strukturelle Befehle ---
+// --- Structural commands ---
 
 async function addSection(live) {
   const state = await getCourseState();
   const lastSection = state.section[state.section.length - 1];
 
   console.log(`\n${'='.repeat(60)}`);
-  console.log(`Section anhängen ${live ? '(LIVE)' : '(DRY RUN)'}`);
+  console.log(`Append section ${live ? '(LIVE)' : '(DRY RUN)'}`);
   console.log('='.repeat(60));
-  console.log(`Aktuell letzte Section: ${lastSection.number} (ID: ${lastSection.id})`);
+  console.log(`Current last section: ${lastSection.number} (ID: ${lastSection.id})`);
 
   if (!live) {
-    console.log('\nDRY RUN - nichts geaendert.');
+    console.log('\nDRY RUN - nothing changed.');
     return;
   }
 
@@ -407,7 +407,7 @@ async function addSection(live) {
 
   const newState = await getCourseState();
   const newSection = newState.section[newState.section.length - 1];
-  console.log(`\nNeue Section erstellt: ${newSection.number} (ID: ${newSection.id}): "${newSection.title}"`);
+  console.log(`\nNew section created: ${newSection.number} (ID: ${newSection.id}): "${newSection.title}"`);
 }
 
 async function duplicateSection(live) {
@@ -415,13 +415,13 @@ async function duplicateSection(live) {
   const lastSection = state.section[state.section.length - 1];
 
   console.log(`\n${'='.repeat(60)}`);
-  console.log(`Section duplizieren ${live ? '(LIVE)' : '(DRY RUN)'}`);
+  console.log(`Duplicate section ${live ? '(LIVE)' : '(DRY RUN)'}`);
   console.log('='.repeat(60));
-  console.log(`Quelle: Section ${lastSection.number} (ID: ${lastSection.id}): "${lastSection.title}"`);
+  console.log(`Source: Section ${lastSection.number} (ID: ${lastSection.id}): "${lastSection.title}"`);
   console.log(`Module: ${lastSection.cmlist.length}`);
 
   if (!live) {
-    console.log('\nDRY RUN - nichts geaendert. Mit --live ausfuehren.');
+    console.log('\nDRY RUN - nothing changed. Run with --live.');
     return;
   }
 
@@ -430,17 +430,17 @@ async function duplicateSection(live) {
 
   const newState = await getCourseState();
   const newSection = newState.section[newState.section.length - 1];
-  console.log(`\nNeue Section erstellt: ${newSection.number} (ID: ${newSection.id}): "${newSection.title}"`);
+  console.log(`\nNew section created: ${newSection.number} (ID: ${newSection.id}): "${newSection.title}"`);
 }
 
 async function renameSection(sectionId, title, live) {
   console.log(`\n${'='.repeat(60)}`);
-  console.log(`Section umbenennen: ${sectionId} ${live ? '(LIVE)' : '(DRY RUN)'}`);
+  console.log(`Rename section: ${sectionId} ${live ? '(LIVE)' : '(DRY RUN)'}`);
   console.log('='.repeat(60));
-  console.log(`Neuer Titel: "${title}"`);
+  console.log(`New title: "${title}"`);
 
   if (!live) {
-    console.log('\nDRY RUN - nichts geaendert. Mit --live ausfuehren.');
+    console.log('\nDRY RUN - nothing changed. Run with --live.');
     return;
   }
 
@@ -452,11 +452,11 @@ async function renameSection(sectionId, title, live) {
   formData.set('name', title);
 
   await submitForm(`${MOODLE_URL}/course/editsection.php`, formData);
-  console.log('\nSection erfolgreich umbenannt!');
+  console.log('\nSection renamed successfully!');
 }
 
 async function createModule(type, sectionNum, name, live, fieldSetup, beforemod) {
-  console.log(`  ${type} erstellen: "${name}" (Section ${sectionNum})${beforemod ? ` [beforemod=${beforemod}]` : ''}`);
+  console.log(`  Create ${type}: "${name}" (Section ${sectionNum})${beforemod ? ` [beforemod=${beforemod}]` : ''}`);
 
   if (!live) return;
 
@@ -467,9 +467,9 @@ async function createModule(type, sectionNum, name, live, fieldSetup, beforemod)
 
   const success = await submitForm(`${MOODLE_URL}/course/modedit.php`, formData);
   if (!success) {
-    throw new Error(`${type} "${name}" konnte nicht erstellt werden (Formular nicht akzeptiert).`);
+    throw new Error(`${type} "${name}" could not be created (form not accepted).`);
   }
-  console.log(`  ${type} erstellt: "${name}"`);
+  console.log(`  ${type} created: "${name}"`);
 }
 
 /** Refresh state and find all new module IDs by diffing cmlist before/after. */
@@ -545,8 +545,8 @@ function createAssign(sectionNum, name, introHtml, live, beforemod, dates) {
 }
 
 function createLabel(sectionNum, htmlContent, live, beforemod) {
-  // Labels haben kein eigenes Name-Feld — Moodle leitet den Anzeigetitel
-  // intern aus introeditor[text] ab. Wir generieren einen kurzen Fallback-Namen.
+  // Labels have no name field of their own — Moodle derives the display title
+  // internally from introeditor[text]. We generate a short fallback name.
   const text = htmlContent.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   const name = (text.slice(0, 60) || 'Label').trim();
   return createModule('label', sectionNum, name, live, (_form, formData) => {
@@ -576,7 +576,7 @@ function createForum(sectionNum, name, introHtml, live, beforemod) {
 
 /** Create a Moodle quiz with SEB configuration. */
 async function createQuiz(sectionNum, config, live) {
-  console.log(`  quiz erstellen: "${config.name}" (Section ${sectionNum})`);
+  console.log(`  Create quiz: "${config.name}" (Section ${sectionNum})`);
 
   if (!live) return;
 
@@ -585,20 +585,20 @@ async function createQuiz(sectionNum, config, live) {
 
   formData.set('name', config.name);
   formData.set('timelimit[number]', String(config.timeLimit));
-  formData.set('timelimit[timeunit]', '1');  // 1 = Sekunden
+  formData.set('timelimit[timeunit]', '1');  // 1 = seconds
   formData.set('attempts', String(config.attempts));
   formData.set('shuffleanswers', config.shuffle ? '1' : '0');
   formData.set('preferredbehaviour', 'deferredfeedback');
 
-  // SEB-Konfiguration (Feldnamen via dump-form verifiziert)
+  // SEB configuration (field names verified via dump-form)
   if (config.seb) {
-    formData.set('seb_requiresafeexambrowser', '1');  // 1 = Manuell konfigurieren (Moodle 4.5)
+    formData.set('seb_requiresafeexambrowser', '1');  // 1 = Configure manually (Moodle 4.5)
     formData.set('seb_showsebdownloadlink', '1');
     formData.set('seb_linkquitseb', '');
     formData.set('seb_userconfirmquit', '1');
     formData.set('seb_allowuserquitseb', '1');
     formData.set('seb_activateurlfiltering', config.sebUrls.length > 0 ? '1' : '0');
-    formData.set('seb_filterembeddedcontent', '0');  // NICHT aktivieren (bricht MS-Login)
+    formData.set('seb_filterembeddedcontent', '0');  // Do NOT enable (breaks MS login)
     formData.set('seb_expressionsallowed', config.sebUrls.join('\n'));
     formData.set('seb_regexallowed', '');
     formData.set('seb_expressionsblocked', '');
@@ -606,13 +606,13 @@ async function createQuiz(sectionNum, config, live) {
     formData.set('seb_allowedbrowserexamkeys', '');
   }
 
-  // Review-Optionen konfigurieren
+  // Configure review options
   if (config.review) {
     const presets = getReviewPreset(config.review);
     for (const [field, value] of Object.entries(presets)) {
       formData.set(field, value);
     }
-    console.log(`  review-optionen: "${config.review}" Preset angewendet`);
+    console.log(`  review options: "${config.review}" preset applied`);
   }
 
   // Schedule: open/close times
@@ -621,36 +621,36 @@ async function createQuiz(sectionNum, config, live) {
 
   const success = await submitForm(`${MOODLE_URL}/course/modedit.php`, formData);
   if (!success) {
-    throw new Error(`Quiz "${config.name}" konnte nicht erstellt werden (Formular nicht akzeptiert).`);
+    throw new Error(`Quiz "${config.name}" could not be created (form not accepted).`);
   }
-  console.log(`  quiz erstellt: "${config.name}"`);
+  console.log(`  quiz created: "${config.name}"`);
 }
 
 /**
- * Review-Option Presets für Moodle Quiz.
- * Moodle-Felder: {aspect}{timing} wobei
+ * Review-option presets for Moodle quizzes.
+ * Moodle fields: {aspect}{timing} where
  *   aspect = attempt, correctness, maxmarks, marks, specificfeedback, generalfeedback, rightanswer, overallfeedback
  *   timing = during, immediately, open, closed
- * Wert '1' = Checkbox aktiv (anzeigen), Feld weglassen/löschen = nicht anzeigen.
+ * Value '1' = checkbox active (show), omitting/deleting the field = do not show.
  */
 function getReviewPreset(preset) {
   const aspects = ['attempt', 'correctness', 'maxmarks', 'marks', 'specificfeedback', 'generalfeedback', 'rightanswer', 'overallfeedback'];
   const timings = ['during', 'immediately', 'open', 'closed'];
 
-  // Alle Felder zuerst auf '0' setzen
+  // Set all fields to '0' first
   const fields = {};
   for (const a of aspects) {
     for (const t of timings) fields[`${a}${t}`] = '0';
   }
 
   if (preset === 'exam') {
-    // Während des Versuchs: nur Versuch sichtbar (Navigation)
+    // During the attempt: only the attempt is visible (navigation)
     fields.attemptduring = '1';
-    // Sofort nach Abgabe: nur Versuch + Punkte (Student sieht, dass abgegeben wurde)
+    // Immediately after submission: only attempt + marks (student sees it was submitted)
     fields.attemptimmediately = '1';
     fields.maxmarksimmediately = '1';
-    // Später, solange offen: nichts (verhindert Austausch)
-    // Nach Schliessung: alles (für Besprechung)
+    // Later, while still open: nothing (prevents sharing)
+    // After closing: everything (for review)
     fields.attemptclosed = '1';
     fields.correctnessclosed = '1';
     fields.maxmarksclosed = '1';
@@ -660,7 +660,7 @@ function getReviewPreset(preset) {
     fields.rightanswerclosed = '1';
     fields.overallfeedbackclosed = '1';
   } else if (preset === 'open') {
-    // Alles sofort sichtbar (z.B. Übungsquiz)
+    // Everything visible immediately (e.g. practice quiz)
     for (const a of aspects) {
       fields[`${a}immediately`] = '1';
       fields[`${a}open`] = '1';
@@ -669,7 +669,7 @@ function getReviewPreset(preset) {
     fields.attemptduring = '1';
     fields.maxmarksduring = '1';
   } else {
-    throw new Error(`Unbekanntes Review-Preset: "${preset}". Erlaubt: exam, open`);
+    throw new Error(`Unknown review preset: "${preset}". Allowed: exam, open`);
   }
 
   return fields;
@@ -701,7 +701,7 @@ async function importGiftQuestions(giftPath, quizCmId, quizName) {
   const dom = new JSDOM(html);
   const doc = dom.window.document;
   const form = doc.querySelector('form[action*="import.php"]');
-  if (!form) throw new Error('Import-Formular nicht gefunden');
+  if (!form) throw new Error('Import form not found');
 
   // 3. Extract draft area itemid from the file input
   const fileInput = form.querySelector('input[name="newfile"]');
@@ -720,7 +720,7 @@ async function importGiftQuestions(giftPath, quizCmId, quizName) {
       if (cfgMatch) { ctxId = cfgMatch[1]; break; }
     }
   }
-  if (!ctxId) throw new Error('Context-ID fuer Import nicht gefunden');
+  if (!ctxId) throw new Error('Context ID for import not found');
 
   const sesskey = await getSesskey();
   const repoId = extractUploadRepoId(html);
@@ -732,6 +732,7 @@ async function importGiftQuestions(giftPath, quizCmId, quizName) {
   const uploadFormData = new FormData();
   uploadFormData.append('repo_upload_file', giftBlob, fileName);
   uploadFormData.append('title', fileName);
+  // matches the German Moodle UI (author field value)
   uploadFormData.append('author', 'Dozent');
   uploadFormData.append('license', 'allrightsreserved');
   uploadFormData.append('itemid', String(itemid));
@@ -749,12 +750,12 @@ async function importGiftQuestions(giftPath, quizCmId, quizName) {
     timeout: UPLOAD_TIMEOUT_MS,
   });
   const uploadResult = await uploadResp.json();
-  if (uploadResult.error) throw new Error(`GIFT-Upload-Fehler: ${uploadResult.error}`);
-  console.log(`  GIFT-Datei hochgeladen: ${fileName}`);
+  if (uploadResult.error) throw new Error(`GIFT upload error: ${uploadResult.error}`);
+  console.log(`  GIFT file uploaded: ${fileName}`);
 
   // 6. Submit the import form (format = gift)
   // Moodle import is a single POST that both parses and imports.
-  // The response is a preview page with a "Weiter" link (not a confirmation form).
+  // The response is a preview page with a "Continue" link (not a confirmation form).
   // Set stoponerror=0 so partial imports succeed even if some questions have parse errors.
   const formData = getFormData(form);
   formData.set('format', 'gift');
@@ -772,20 +773,22 @@ async function importGiftQuestions(giftPath, quizCmId, quizName) {
     const errors = [...dom2.window.document.querySelectorAll('.alert-danger')];
     for (const err of errors) {
       const text = err.textContent?.replace(/\s+/g, ' ').trim();
+      // matches the German Moodle UI
       if (text && !text.includes('Bei Fehler stoppen')) {
-        console.log(`  WARNUNG: ${text.slice(0, 150)}`);
+        console.log(`  WARNING: ${text.slice(0, 150)}`);
       }
     }
   }
 
   // Count imported questions from response
+  // matches the German Moodle UI
   const importedMatch = importHtml.match(/(\d+)\s*Fragen?\s*werden\s*aus/);
   const parsedCount = importedMatch ? parseInt(importedMatch[1]) : 0;
   const expectedCount = lines.filter(l => l.startsWith('::')).length;
   if (parsedCount > 0) {
-    console.log(`  ${parsedCount} Fragen erkannt, ${expectedCount} erwartet`);
+    console.log(`  ${parsedCount} questions detected, ${expectedCount} expected`);
   } else {
-    console.log(`  WARNUNG: Keine Fragen im Import erkannt (${expectedCount} erwartet)`);
+    console.log(`  WARNING: No questions detected in import (${expectedCount} expected)`);
   }
 }
 
@@ -820,7 +823,7 @@ async function findQuizCategory(quizCmId, categoryName) {
   for (const [, value, rawText] of options) {
     const text = rawText.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/<[^>]*>/g, '').trim();
     // Match exact category name (possibly followed by " (N)" count suffix)
-    // Avoid matching "Oberste für ..." or "Standard für ..." prefixed entries
+    // Avoid matching entries prefixed with the German Moodle UI "Oberste für ..." or "Standard für ..."
     if (text === categoryName || text.startsWith(categoryName + ' (')) {
       return { catId: value, ctxId };
     }
@@ -856,7 +859,7 @@ async function getQuestionIdsInCategory(catId, ctxId) {
   );
   const result = await resp.json();
   if (result[0]?.error) {
-    console.log(`  WARNUNG: Fragen-Abfrage fehlgeschlagen: ${result[0].exception?.message}`);
+    console.log(`  WARNING: Question query failed: ${result[0].exception?.message}`);
     return [];
   }
   return (result[0]?.data?.questions || []).map(q => String(q.id));
@@ -870,14 +873,14 @@ async function deleteQuizCategoryQuestions(quizCmId, categoryName) {
   // 1. Find the category
   const cat = await findQuizCategory(quizCmId, categoryName);
   if (!cat) {
-    console.log(`  Kategorie "${categoryName}" nicht gefunden (erster Import). Ueberspringe Cleanup.`);
+    console.log(`  Category "${categoryName}" not found (first import). Skipping cleanup.`);
     return 0;
   }
 
   // 2. Get question IDs via web service
   const questionIds = await getQuestionIdsInCategory(cat.catId, cat.ctxId);
   if (questionIds.length === 0) {
-    console.log(`  Keine Fragen in Kategorie "${categoryName}" zum Loeschen.`);
+    console.log(`  No questions in category "${categoryName}" to delete.`);
     return 0;
   }
 
@@ -900,9 +903,9 @@ async function deleteQuizCategoryQuestions(quizCmId, categoryName) {
   );
 
   if (deleteResp.ok || deleteResp.redirected) {
-    console.log(`  ${questionIds.length} alte Fragen aus Kategorie "${categoryName}" geloescht.`);
+    console.log(`  ${questionIds.length} old questions deleted from category "${categoryName}".`);
   } else {
-    console.log(`  WARNUNG: Fragen-Loesch-Request gab Status ${deleteResp.status}`);
+    console.log(`  WARNING: Question delete request returned status ${deleteResp.status}`);
   }
 
   return questionIds.length;
@@ -917,7 +920,7 @@ async function addQuestionsToQuiz(quizCmId, categoryName) {
   const editResp = await moodleFetch(`${MOODLE_URL}/mod/quiz/edit.php?cmid=${quizCmId}`);
   const editHtml = await editResp.text();
   const sesskey = editHtml.match(/"sesskey"\s*:\s*"([^"]+)"/)?.[1];
-  if (!sesskey) throw new Error('Sesskey nicht gefunden auf Quiz-Edit-Seite');
+  if (!sesskey) throw new Error('Sesskey not found on quiz edit page');
   const existingSlots = (editHtml.match(/id="slot-\d+"/g) || []).length;
 
   // 2. Get question IDs (filtered by category if provided)
@@ -927,22 +930,22 @@ async function addQuestionsToQuiz(quizCmId, categoryName) {
     if (cat) {
       questionIds = await getQuestionIdsInCategory(cat.catId, cat.ctxId);
     } else {
-      console.log(`  WARNUNG: Kategorie "${categoryName}" nicht gefunden.`);
+      console.log(`  WARNING: Category "${categoryName}" not found.`);
     }
   }
 
   if (questionIds.length === 0) {
-    console.log('  Keine Fragen in der Fragensammlung gefunden.');
+    console.log('  No questions found in the question bank.');
     return 0;
   }
 
   if (existingSlots >= questionIds.length) {
-    console.log(`  Quiz hat bereits ${existingSlots} Slots (${questionIds.length} Fragen in Bank). Ueberspringe.`);
+    console.log(`  Quiz already has ${existingSlots} slots (${questionIds.length} questions in bank). Skipping.`);
     return 0;
   }
 
   // 3. Add all questions via single POST (bulk add via edit.php form)
-  console.log(`  ${questionIds.length} Fragen dem Quiz zuordnen...`);
+  console.log(`  Assigning ${questionIds.length} questions to the quiz...`);
   const formData = new URLSearchParams();
   formData.set('sesskey', sesskey);
   formData.set('add', '1');
@@ -962,14 +965,14 @@ async function addQuestionsToQuiz(quizCmId, categoryName) {
   );
 
   if (addResp.status === 303 || addResp.status === 302) {
-    console.log(`  ${questionIds.length} Fragen dem Quiz zugeordnet.`);
+    console.log(`  ${questionIds.length} questions assigned to the quiz.`);
     return questionIds.length;
   }
-  console.log(`  WARNUNG: Quiz-Add-Request gab Status ${addResp.status} (erwartet: 303)`);
+  console.log(`  WARNING: Quiz add request returned status ${addResp.status} (expected: 303)`);
   return 0;
 }
 
-// --- Datei-Upload (Resource) ---
+// --- File upload (resource) ---
 
 let _uploadRepoId = null;
 
@@ -977,7 +980,7 @@ let _uploadRepoId = null;
 function extractUploadRepoId(formPageHtml) {
   if (_uploadRepoId) return _uploadRepoId;
   const match = formPageHtml.match(/"(\d+)":\{"id":"\d+","name":"[^"]*","type":"upload"/);
-  if (!match) throw new Error('Upload-Repository-ID nicht im Formular-HTML gefunden');
+  if (!match) throw new Error('Upload repository ID not found in form HTML');
   _uploadRepoId = match[1];
   return _uploadRepoId;
 }
@@ -990,6 +993,7 @@ async function uploadToDraftArea(filePath, itemid, { ctxId, repoId, sesskey }) {
   const formData = new FormData();
   formData.append('repo_upload_file', new Blob([fileBuffer]), fileName);
   formData.append('title', fileName);
+  // matches the German Moodle UI (author field value)
   formData.append('author', 'Dozent');
   formData.append('license', 'allrightsreserved');
   formData.append('itemid', String(itemid));
@@ -1007,13 +1011,13 @@ async function uploadToDraftArea(filePath, itemid, { ctxId, repoId, sesskey }) {
     timeout: UPLOAD_TIMEOUT_MS,
   });
   const result = await resp.json();
-  if (result.error) throw new Error(`Upload-Fehler: ${result.error}`);
+  if (result.error) throw new Error(`Upload error: ${result.error}`);
   return result;
 }
 
 /** Create a Moodle "resource" (file) activity: load form, upload file to draft, submit form. */
 async function createResource(sectionNum, name, filePath, live, beforemod) {
-  console.log(`  resource erstellen: "${name}" (Section ${sectionNum})${beforemod ? ` [beforemod=${beforemod}]` : ''}`);
+  console.log(`  Create resource: "${name}" (Section ${sectionNum})${beforemod ? ` [beforemod=${beforemod}]` : ''}`);
 
   if (!live) return null;
 
@@ -1023,7 +1027,7 @@ async function createResource(sectionNum, name, filePath, live, beforemod) {
   // 2. Extract itemid from the hidden filemanager input
   const filemanagerInput = form.querySelector('input[name="files_filemanager"]')
     || form.querySelector('input[name="files"]');
-  if (!filemanagerInput) throw new Error('files/files_filemanager input nicht gefunden im Resource-Formular');
+  if (!filemanagerInput) throw new Error('files/files_filemanager input not found in resource form');
   const itemid = filemanagerInput.value;
 
   // 3. Extract context ID from page
@@ -1045,13 +1049,13 @@ async function createResource(sectionNum, name, filePath, live, beforemod) {
     const ctxInput = form.querySelector('input[name="ctx_id"]') || doc.querySelector('input[name="ctx_id"]');
     if (ctxInput) ctxId = ctxInput.value;
   }
-  if (!ctxId) throw new Error('Context-ID (ctx_id) nicht gefunden');
+  if (!ctxId) throw new Error('Context ID (ctx_id) not found');
 
   const sesskey = await getSesskey();
   const repoId = extractUploadRepoId(formPageHtml);
 
   // 4. Upload file to draft area
-  console.log(`  Datei hochladen: ${basename(filePath)} (itemid=${itemid}, ctx=${ctxId}, repo=${repoId})`);
+  console.log(`  Upload file: ${basename(filePath)} (itemid=${itemid}, ctx=${ctxId}, repo=${repoId})`);
   await uploadToDraftArea(filePath, itemid, { ctxId, repoId, sesskey });
 
   // 5. Submit the form with the uploaded file
@@ -1059,13 +1063,13 @@ async function createResource(sectionNum, name, filePath, live, beforemod) {
   formData.set('name', name);
   const success = await submitForm(`${MOODLE_URL}/course/modedit.php`, formData);
   if (!success) {
-    throw new Error(`Resource "${name}" konnte nicht erstellt werden (Formular nicht akzeptiert).`);
+    throw new Error(`Resource "${name}" could not be created (form not accepted).`);
   }
-  console.log(`  resource erstellt: "${name}"`);
+  console.log(`  resource created: "${name}"`);
 }
 
 async function deleteActivity(moduleId, live) {
-  console.log(`  Aktivitaet loeschen: Module ${moduleId}`);
+  console.log(`  Delete activity: Module ${moduleId}`);
 
   if (!live) return;
 
@@ -1073,7 +1077,7 @@ async function deleteActivity(moduleId, live) {
 }
 
 async function indentActivity(moduleId, live) {
-  console.log(`  Aktivitaet einruecken: Module ${moduleId}`);
+  console.log(`  Indent activity: Module ${moduleId}`);
 
   if (!live) return;
 
@@ -1081,7 +1085,7 @@ async function indentActivity(moduleId, live) {
 }
 
 async function hideActivity(moduleId, live) {
-  console.log(`  Aktivitaet verbergen: Module ${moduleId}`);
+  console.log(`  Hide activity: Module ${moduleId}`);
 
   if (!live) return;
 
@@ -1089,14 +1093,14 @@ async function hideActivity(moduleId, live) {
 }
 
 async function moveActivity(moduleId, afterModuleId, live) {
-  console.log(`  Aktivitaet verschieben: Module ${moduleId} nach ${afterModuleId}`);
+  console.log(`  Move activity: Module ${moduleId} after ${afterModuleId}`);
 
   if (!live) return;
 
   // Get the section ID of the target module
   const state = await getCourseState();
   const targetCm = state.cm.find(cm => String(cm.id) === String(afterModuleId));
-  if (!targetCm) throw new Error(`Ziel-Module ${afterModuleId} nicht gefunden`);
+  if (!targetCm) throw new Error(`Target module ${afterModuleId} not found`);
 
   await courseFormatAction('cm_move', [moduleId], {
     targetsectionid: targetCm.sectionid,
@@ -1547,6 +1551,30 @@ AI Grading:
   dump-grading <cmid>                        Debug grading page
     --slot <num>                               Detail view for one slot
 
+Assignment Grading (mod/assign — outputs JSON to ./output, override via --out):
+  assign-students <cmid>                     List participants + submission status
+  assign-subs <cmid>                         Download submissions (online text + files)
+    --all                                      Include participants without a submission
+    --user <id>                                Restrict to one participant
+    --students-out <path>                      Reuse/override the participant list file
+  assign-grades <cmid>                       Read current grade per participant
+    --user <id>                                Restrict to one participant
+  assign-submit <cmid> --from <grades.json>  Write points + comments back to Moodle
+    --from <path>                              JSON array: [{ userid, name, points, comment }]
+    --user <id>                                Restrict to one participant
+    --live                                     Write grades (otherwise dry run)
+
+Gradebook:
+  gradebook                                  Show gradebook tree with item IDs + weights
+  gradebook-create-category <name>           Create a grade category
+    --aggregation <N>                          0=mean 10=weighted 11=simple 13=natural (default: 13)
+    --weight <N>                               Set category weight (%) after creation
+    --live                                     Apply (otherwise dry run)
+  gradebook-set-weights <id:weight ...>      Set weight overrides (IDs from the gradebook command)
+    --live                                     Apply (otherwise dry run)
+  gradebook-move-to-category <cmid> <catId>  Move an activity into a grade category
+    --live                                     Apply (otherwise dry run)
+
 Diagnostics:
   dump-form <type> <sectionNum>              Show form fields for a module type
 
@@ -1585,7 +1613,8 @@ if (args.includes('--help') || args.includes('-h') || args.length === 0) {
 const live = args.includes('--live');
 
 // Filter out --flag and --flag <value> pairs for flags that take values
-const valueFlagNames = ['--open', '--due', '--gift', '--slot', '--model', '--report', '--browser'];
+const valueFlagNames = ['--open', '--due', '--gift', '--slot', '--model', '--report', '--browser',
+  '--out', '--students-out', '--user', '--from', '--aggregation', '--weight'];
 const cleanArgs = args.filter((a, i) => {
   if (a.startsWith('--')) return false;
   // Skip values that follow a value-flag
@@ -1766,6 +1795,256 @@ try {
       const dumpSlot = args.includes('--slot') ? parseInt(args[args.indexOf('--slot') + 1]) : null;
       const moodleHelpers = { moodleFetch, getSesskey, getCourseState, MOODLE_URL };
       await dumpGradingPage(parseInt(cleanArgs[1]), moodleHelpers, { slot: dumpSlot });
+      break;
+    }
+
+    // --- Assignment grading (mod/assign) ---
+    case 'assign-students': {
+      if (!cleanArgs[1]) throw new Error('Usage: assign-students <cmid> [--out <path>]');
+      const { cmdAssignStudents } = await import('./assign-grading.js');
+      const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
+      await cmdAssignStudents({ cmid: parseInt(cleanArgs[1]), out }, { moodleFetch, MOODLE_URL, COURSE_ID });
+      break;
+    }
+    case 'assign-subs': {
+      if (!cleanArgs[1]) throw new Error('Usage: assign-subs <cmid> [--all] [--user <id>] [--out <path>] [--students-out <path>]');
+      const { cmdAssignSubs } = await import('./assign-grading.js');
+      const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
+      const studentsOut = args.includes('--students-out') ? args[args.indexOf('--students-out') + 1] : null;
+      const user = args.includes('--user') ? args[args.indexOf('--user') + 1] : null;
+      await cmdAssignSubs({ cmid: parseInt(cleanArgs[1]), out, studentsOut, user, all: args.includes('--all') }, { moodleFetch, MOODLE_URL, COURSE_ID });
+      break;
+    }
+    case 'assign-grades': {
+      if (!cleanArgs[1]) throw new Error('Usage: assign-grades <cmid> [--user <id>] [--out <path>] [--students-out <path>]');
+      const { cmdAssignGrades } = await import('./assign-grading.js');
+      const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
+      const studentsOut = args.includes('--students-out') ? args[args.indexOf('--students-out') + 1] : null;
+      const user = args.includes('--user') ? args[args.indexOf('--user') + 1] : null;
+      await cmdAssignGrades({ cmid: parseInt(cleanArgs[1]), out, studentsOut, user }, { moodleFetch, MOODLE_URL, COURSE_ID });
+      break;
+    }
+    case 'assign-submit': {
+      if (!cleanArgs[1]) throw new Error('Usage: assign-submit <cmid> --from <grades.json> [--user <id>] [--out <path>] [--live]');
+      const { cmdAssignSubmit } = await import('./assign-grading.js');
+      const from = args.includes('--from') ? args[args.indexOf('--from') + 1] : null;
+      const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
+      const user = args.includes('--user') ? args[args.indexOf('--user') + 1] : null;
+      await cmdAssignSubmit({ cmid: parseInt(cleanArgs[1]), from, out, user, live }, { moodleFetch, MOODLE_URL, COURSE_ID });
+      break;
+    }
+
+    // --- Gradebook ---
+    case 'gradebook': {
+      const url = `${MOODLE_URL}/grade/edit/tree/index.php?id=${COURSE_ID}`;
+      const resp = await moodleFetch(url);
+      const gbHtml = await resp.text();
+      if (gbHtml.includes('login/index.php')) throw new Error('Session expired.');
+      const gbDom = new JSDOM(gbHtml);
+      const gbDoc = gbDom.window.document;
+
+      // Collect weights
+      const gbWeights = {};
+      gbDoc.querySelectorAll('input[name^="weight_"]').forEach(el => {
+        gbWeights[el.name.replace('weight_', '')] = el.value;
+      });
+      const gbOverrides = {};
+      gbDoc.querySelectorAll('input[name^="weightoverride_"][type="checkbox"]').forEach(el => {
+        gbOverrides[el.name.replace('weightoverride_', '')] = el.checked;
+      });
+
+      // Parse table rows
+      const gbTable = gbDoc.querySelector('table.generaltable');
+      const gbRows = gbTable ? gbTable.querySelectorAll('tr') : [];
+
+      console.log(`\nGradebook course ${COURSE_ID}\n`);
+      console.log('-'.repeat(80));
+
+      for (const row of gbRows) {
+        const nameCell = row.querySelector('td');
+        if (!nameCell) continue;
+        const rawName = nameCell.textContent.trim().replace(/\s+/g, ' ');
+
+        // Extract entity ID (igNNNN = grade item, cgNNNN = category)
+        let eid = '';
+        const eidLinks = row.querySelectorAll('a[href*="eid="]');
+        for (const link of eidLinks) {
+          const m = (link.getAttribute('href') || '').match(/eid=((?:ig|cg)\d+)/);
+          if (m) { eid = m[1]; break; }
+        }
+        if (!eid) continue;
+
+        // Extract grade item ID for weight lookup
+        const itemId = eid.replace(/^(cg|ig)/, '');
+
+        // Determine indent level from CSS classes
+        const classes = row.className || '';
+        const levelMatch = classes.match(/level(\d+)/);
+        const level = levelMatch ? parseInt(levelMatch[1]) : 0;
+        const indent = '  '.repeat(Math.max(0, level - 1));
+
+        const name = rawName.slice(0, 60).trim();
+
+        // Weight info
+        let weightStr = '';
+        if (gbWeights[itemId] !== undefined) {
+          const override = gbOverrides[itemId] ? ' *' : '';
+          weightStr = `  ${gbWeights[itemId]}%${override}`;
+        }
+
+        // Category (cg) vs item (ig), detected structurally (language-independent)
+        const isCat = eid.startsWith('cg');
+        const prefix = isCat ? '[CAT] ' : '  - ';
+
+        console.log(`${indent}${prefix}${name.slice(0, 50).padEnd(50)} ${eid.padEnd(10)} ${weightStr}`);
+      }
+
+      console.log('-'.repeat(80));
+      console.log('\nLegend: % = weight, * = weight override active');
+      console.log('Use the item IDs (igNNNNN) for gradebook-set-weights.');
+      break;
+    }
+
+    case 'gradebook-create-category': {
+      if (!cleanArgs[1]) throw new Error('Usage: gradebook-create-category <name> [--aggregation N] [--weight N] [--live]');
+      const gcName = cleanArgs[1];
+      const gcAgg = args.includes('--aggregation') ? args[args.indexOf('--aggregation') + 1] : '13';
+      const gcWeight = args.includes('--weight') ? args[args.indexOf('--weight') + 1] : null;
+      const aggNames = { '0': 'Mean', '10': 'Weighted mean', '11': 'Simple weighted mean', '13': 'Natural' };
+
+      console.log(`\nCreate grade category:`);
+      console.log(`  Name: ${gcName}`);
+      console.log(`  Aggregation: ${aggNames[gcAgg] || gcAgg}`);
+      if (gcWeight) console.log(`  Weight: ${gcWeight}%`);
+
+      if (live) {
+        const { form: gcForm } = await fetchForm(
+          `${MOODLE_URL}/grade/edit/tree/category.php?courseid=${COURSE_ID}`,
+          'form[id^="mform1"]', 'category form');
+        const gcData = getFormData(gcForm);
+        gcData.set('fullname', gcName);
+        gcData.set('aggregation', gcAgg);
+        gcData.set('id', '0');
+        gcData.set('courseid', String(COURSE_ID));
+
+        const gcOk = await submitForm(`${MOODLE_URL}/grade/edit/tree/category.php`, gcData);
+        if (gcOk) {
+          console.log('  OK: category created');
+        } else {
+          console.log('  FAILED: category not created');
+          break;
+        }
+
+        // Set weight if requested
+        if (gcWeight) {
+          console.log(`  Setting weight ${gcWeight}%...`);
+          const { doc: twDoc, form: twForm } = await fetchForm(
+            `${MOODLE_URL}/grade/edit/tree/index.php?id=${COURSE_ID}`,
+            '#gradetreeform', 'gradebook form');
+          const twData = getFormData(twForm);
+
+          // Find the new category's weight input by matching name in rows
+          let twItemId = null;
+          const twRows = twDoc.querySelectorAll('tr');
+          for (const row of twRows) {
+            const text = row.textContent || '';
+            if (text.includes(gcName)) {
+              const wInput = row.querySelector('input[name^="weight_"]');
+              if (wInput) { twItemId = wInput.name.replace('weight_', ''); break; }
+            }
+          }
+
+          if (twItemId) {
+            twData.set(`weightoverride_${twItemId}`, '1');
+            twData.set(`weight_${twItemId}`, gcWeight);
+            twData.append('submitbutton', 'Save changes');
+            await moodleFetch(`${MOODLE_URL}/grade/edit/tree/index.php?id=${COURSE_ID}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: twData.toString(),
+            });
+            console.log(`  OK: weight ${gcWeight}% set`);
+          } else {
+            console.log(`  WARN: category not found in gradebook — set weight manually`);
+          }
+        }
+      } else {
+        console.log('\n  [DRY RUN] No changes. Run with --live to apply.');
+      }
+      break;
+    }
+
+    case 'gradebook-set-weights': {
+      const swPairs = cleanArgs.slice(1).filter(a => a.includes(':')).map(arg => {
+        const [id, w] = arg.split(':');
+        if (!id || w === undefined) throw new Error(`Invalid: "${arg}". Format: <id>:<weight> (e.g. 88480:35)`);
+        return { id, weight: parseFloat(w) };
+      });
+      if (swPairs.length === 0) throw new Error('Usage: gradebook-set-weights <id:weight ...> [--live]\nFind IDs with: node moodle-updater.js gradebook');
+
+      console.log(`\nSet weights:`);
+      for (const p of swPairs) console.log(`  Item ${p.id}: ${p.weight}%`);
+      const swTotal = swPairs.reduce((s, p) => s + p.weight, 0);
+      console.log(`  Sum: ${swTotal}%`);
+
+      if (live) {
+        const { form: swForm } = await fetchForm(
+          `${MOODLE_URL}/grade/edit/tree/index.php?id=${COURSE_ID}`,
+          '#gradetreeform', 'gradebook form');
+        const swData = getFormData(swForm);
+
+        for (const p of swPairs) {
+          const hasInput = swForm.querySelector(`input[name="weight_${p.id}"]`);
+          if (!hasInput) {
+            console.log(`  WARN: weight_${p.id} not found — skipped`);
+            continue;
+          }
+          swData.set(`weightoverride_${p.id}`, '1');
+          swData.set(`weight_${p.id}`, String(p.weight));
+        }
+
+        swData.append('submitbutton', 'Save changes');
+        await moodleFetch(`${MOODLE_URL}/grade/edit/tree/index.php?id=${COURSE_ID}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: swData.toString(),
+        });
+        console.log('  OK: weights updated');
+      } else {
+        console.log('\n  [DRY RUN] No changes. Run with --live to apply.');
+      }
+      break;
+    }
+
+    case 'gradebook-move-to-category': {
+      if (!cleanArgs[1] || !cleanArgs[2]) throw new Error('Usage: gradebook-move-to-category <cmid> <categoryId> [--live]');
+      const gmCmid = parseInt(cleanArgs[1]);
+      const gmCatId = cleanArgs[2];
+
+      // Load the edit form to check current category
+      const { form: gmForm } = await fetchEditForm(gmCmid);
+      const gmData = getFormData(gmForm);
+      const gmCurrentCat = gmData.get('gradecat');
+
+      console.log(`\nMove activity ${gmCmid}:`);
+      console.log(`  Current category: ${gmCurrentCat || '(none/unavailable)'}`);
+      console.log(`  New category: ${gmCatId}`);
+
+      if (gmCurrentCat === null) {
+        throw new Error('This module has no gradecat field (no grading configured?)');
+      }
+
+      if (live) {
+        gmData.set('gradecat', gmCatId);
+        const gmOk = await submitForm(`${MOODLE_URL}/course/modedit.php`, gmData);
+        if (gmOk) {
+          console.log('  OK: activity moved');
+        } else {
+          console.log('  FAILED: move did not apply');
+        }
+      } else {
+        console.log('\n  [DRY RUN] No changes. Run with --live to apply.');
+      }
       break;
     }
 

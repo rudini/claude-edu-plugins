@@ -79,6 +79,14 @@ NODE_PATH="${CLAUDE_PLUGIN_DATA}/node_modules" node "${CLAUDE_PLUGIN_ROOT}/scrip
 | **Quiz** | `delete-quiz-questions` | `<cmid> [categoryName]` | Delete questions in category |
 | **Grading** | `grade-essay scrape` | `<cmid> --gift <path> [--slot N] --output <file>` | Export student responses as JSON |
 | **Grading** | `grade-essay submit` | `<cmid> --grades <file> [--live]` | Submit grades to Moodle |
+| **Assignment** | `assign-students` | `<cmid> [--out <path>]` | List participants + submission status |
+| **Assignment** | `assign-subs` | `<cmid> [--all] [--user <id>]` | Download submissions (online text + files) |
+| **Assignment** | `assign-grades` | `<cmid> [--user <id>]` | Read current grade per participant |
+| **Assignment** | `assign-submit` | `<cmid> --from <grades.json> [--user <id>] [--live]` | Write points + comments back to Moodle |
+| **Gradebook** | `gradebook` | — | Show gradebook tree with item IDs + weights |
+| **Gradebook** | `gradebook-create-category` | `<name> [--aggregation N] [--weight N] [--live]` | Create a grade category |
+| **Gradebook** | `gradebook-set-weights` | `<id:weight ...> [--live]` | Set weight overrides (IDs from `gradebook`) |
+| **Gradebook** | `gradebook-move-to-category` | `<cmid> <categoryId> [--live]` | Move an activity into a category |
 | **Diagnostic** | `dump-form` | `<type> <sectionNum>` | Inspect form fields |
 | **Diagnostic** | `dump-grading` | `<cmid> [--slot N]` | Inspect grading page |
 

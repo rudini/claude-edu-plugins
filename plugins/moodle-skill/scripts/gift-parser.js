@@ -1,9 +1,9 @@
 /**
  * gift-parser.js
  *
- * Parst GIFT-Dateien und extrahiert Freitext-Fragen (FT-XX) mit:
- * - Fragentext, Musterloesung, Bewertungskriterien, Alternativen, haeufige Fehler
- * - Rubric-Normalisierung: Jedes Kriterium wird auf 1 Pt. normalisiert
+ * Parses GIFT files and extracts free-text questions (FT-XX) with:
+ * - Question text, model answer, grading criteria, alternatives, common errors
+ * - Rubric normalization: each criterion is normalized to 1 pt.
  */
 
 import { readFileSync } from 'fs';
@@ -78,6 +78,7 @@ function parseEssayQuestion(title, questionHtml, feedbackHtml) {
   const id = idMatch ? idMatch[1] : title;
 
   // Extract max score from question text "(X Punkte)"
+  // matches the German Moodle UI
   const scoreMatch = questionHtml.match(/\((\d+)\s*Punkte?\)/);
   const maxScore = scoreMatch ? parseInt(scoreMatch[1]) : 0;
 
@@ -115,12 +116,14 @@ function parseFeedbackSections(feedbackHtml) {
   const codeBlocks = extractCodeBlocks(decoded);
   const modelAnswer = codeBlocks.join('\n\n');
 
-  // Extract criteria from "Bewertung:" section
+  // Extract criteria from the "Bewertung:" (Grading) section
   const criteria = [];
+  // matches the German Moodle UI
   const bewertungMatch = decoded.match(/<p><strong>Bewertung[^<]*<\/strong><\/p>\s*<ul>([\s\S]*?)<\/ul>/);
   if (bewertungMatch) {
     const items = extractListItems(bewertungMatch[1]);
     for (const item of items) {
+      // matches the German Moodle UI ("Pt." = Punkte/points)
       const ptMatch = item.match(/\((\d+(?:\.\d+)?)\s*Pt?\.\)/);
       criteria.push({
         description: item.replace(/\(\d+(?:\.\d+)?\s*Pt?\.\)/, '').trim(),
@@ -129,22 +132,25 @@ function parseFeedbackSections(feedbackHtml) {
     }
   }
 
-  // Extract alternatives from "Auch akzeptiert:" section
+  // Extract alternatives from the "Auch akzeptiert:" (Also accepted) section
   const alternatives = [];
+  // matches the German Moodle UI
   const altMatch = decoded.match(/<p><strong>Auch akzeptiert[^<]*<\/strong><\/p>\s*<ul>([\s\S]*?)<\/ul>/);
   if (altMatch) {
     alternatives.push(...extractListItems(altMatch[1]));
   }
 
-  // Extract common errors from "Häufige Fehler:" section
+  // Extract common errors from the "Häufige Fehler:" (Common errors) section
   const commonErrors = [];
+  // matches the German Moodle UI
   const errMatch = decoded.match(/<p><strong>Häufige Fehler[^<]*<\/strong><\/p>\s*<ul>([\s\S]*?)<\/ul>/);
   if (errMatch) {
     commonErrors.push(...extractListItems(errMatch[1]));
   }
 
-  // Extract "Nicht akzeptiert:" section
+  // Extract the "Nicht akzeptiert:" (Not accepted) section
   const notAccepted = [];
+  // matches the German Moodle UI
   const naMatch = decoded.match(/<p><strong>Nicht akzeptiert[^<]*<\/strong><\/p>\s*<ul>([\s\S]*?)<\/ul>/);
   if (naMatch) {
     notAccepted.push(...extractListItems(naMatch[1]));
@@ -182,7 +188,7 @@ function normalizeCriteria(rawCriteria, maxScore) {
       // Split into pts separate criteria
       for (let i = 0; i < pts; i++) {
         normalized.push({
-          description: pts > 1 ? `${c.description} (Teil ${i + 1}/${pts})` : c.description,
+          description: pts > 1 ? `${c.description} (part ${i + 1}/${pts})` : c.description,
           points: 1,
         });
       }
@@ -294,17 +300,17 @@ export function parseGiftEssayQuestions(giftPath) {
  */
 export function formatQuestionSummary(question) {
   const lines = [
-    `${question.id}: ${question.title} (${question.maxScore} Pt.)`,
-    `  Kriterien: ${question.criteria.length}`,
+    `${question.id}: ${question.title} (${question.maxScore} pts)`,
+    `  Criteria: ${question.criteria.length}`,
   ];
   for (const c of question.criteria) {
-    lines.push(`    - ${c.description} (${c.points} Pt.)`);
+    lines.push(`    - ${c.description} (${c.points} pts)`);
   }
   if (question.alternatives.length > 0) {
-    lines.push(`  Alternativen: ${question.alternatives.length}`);
+    lines.push(`  Alternatives: ${question.alternatives.length}`);
   }
   if (question.commonErrors.length > 0) {
-    lines.push(`  Haeufige Fehler: ${question.commonErrors.length}`);
+    lines.push(`  Common errors: ${question.commonErrors.length}`);
   }
   return lines.join('\n');
 }

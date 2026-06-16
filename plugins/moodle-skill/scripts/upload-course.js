@@ -86,12 +86,12 @@ function planActivity(act, contentPath, filePath, sectionNum) {
       ? shellQuote(join(relative(process.cwd(), act._dir), act.questionsFile)) : null;
     const lines = [`create-quiz ${sec} ${cfgPath}`];
     if (giftPath) {
-      lines.push(`# Nach create-quiz: cmid des neuen Quiz ermitteln (z.B. structure), dann:`);
+      lines.push(`# After create-quiz: determine the cmid of the new quiz (e.g. structure), then:`);
       lines.push(`# import-gift <cmid> ${giftPath}`);
       lines.push(`# add-questions-to-quiz <cmid>`);
     }
     return { cmd: lines.join('\n'),
-             warn: 'quiz: configJson nur teilweise befüllt (timeopen/timeclose/review fehlen). Fragen sind Platzhalter — von Lehrperson via Question Bank exportieren.' };
+             warn: 'quiz: configJson only partially filled (timeopen/timeclose/review missing). Questions are placeholders — export them via the Question Bank as the teacher.' };
   }
   return { skip: `unsupported type: ${t}` };
 }
@@ -99,21 +99,21 @@ function planActivity(act, contentPath, filePath, sectionNum) {
 function main() {
   const kursDir = resolve(process.argv[2] || './kurs');
   if (!existsSync(join(kursDir, 'course.json'))) {
-    console.error(`Kein course.json in ${kursDir} — ist das ein download-course.js Output?`);
+    console.error(`No course.json in ${kursDir} — is this a download-course.js output?`);
     process.exit(1);
   }
   const course = readJson(join(kursDir, 'course.json'));
 
   console.log('# Moodle Upload Plan (DRY RUN)');
   console.log('# ----------------------------');
-  console.log(`# Quelle: ${course.moodleUrl} (Kurs ${course.courseId})`);
-  console.log(`# Heruntergeladen: ${course.downloadedAt}`);
-  console.log(`# Ziel:    ${TARGET_URL} (Kurs ${TARGET_COURSE})`);
+  console.log(`# Source: ${course.moodleUrl} (course ${course.courseId})`);
+  console.log(`# Downloaded: ${course.downloadedAt}`);
+  console.log(`# Target:  ${TARGET_URL} (course ${TARGET_COURSE})`);
   console.log('#');
-  console.log('# Diese Befehle werden NICHT ausgeführt. Zum tatsächlichen Upload:');
-  console.log('#   1. .env auf den Ziel-Kurs umstellen (MOODLE_URL + COURSE_ID)');
-  console.log('#   2. Jeden Befehl ohne --live prüfen (Dry-Run der Skill-CLI)');
-  console.log('#   3. Mit --live wiederholen, nach Bestätigung pro Section');
+  console.log('# These commands are NOT executed. For the actual upload:');
+  console.log('#   1. Switch .env to the target course (MOODLE_URL + COURSE_ID)');
+  console.log('#   2. Check each command without --live (dry run of the skill CLI)');
+  console.log('#   3. Repeat with --live, after confirmation per section');
   console.log('#');
 
   const sections = listDirs(kursDir).filter(d => /^\d{2}-/.test(d));
@@ -125,7 +125,7 @@ function main() {
     const sec = readJson(join(sDir, 'section.json'));
     stats.sections++;
 
-    console.log(`\n# ===== Section ${String(sec.number).padStart(2)}: ${sec.title} (${sec.activityCount} Aktivitäten) =====`);
+    console.log(`\n# ===== Section ${String(sec.number).padStart(2)}: ${sec.title} (${sec.activityCount} activities) =====`);
     if (existsSync(join(sDir, 'summary.md'))) {
       const rel = relative(process.cwd(), join(sDir, 'summary.md'));
       console.log(`# Section-Summary: ${UPLOAD_PREFIX} update-summary ${sec.id} ${shellQuote(rel)}`);
@@ -159,14 +159,14 @@ function main() {
     }
   }
 
-  console.log('\n# ===== Zusammenfassung =====');
+  console.log('\n# ===== Summary =====');
   console.log(`# Sections:  ${stats.sections}`);
-  console.log(`# Aktivitäten gesamt: ${stats.total}`);
-  console.log(`# → planbar: ${stats.planned}`);
+  console.log(`# Total activities: ${stats.total}`);
+  console.log(`# → plannable: ${stats.planned}`);
   console.log(`# → skipped: ${stats.skipped}`);
-  console.log(`# → mit Warnung: ${stats.warnings}`);
-  console.log(`# Nach Typ: ${Object.entries(byType).map(([k,v]) => `${k}=${v}`).join(', ')}`);
-  console.log('# DRY RUN — keine HTTP-Calls, keine Änderungen am Moodle.');
+  console.log(`# → with warning: ${stats.warnings}`);
+  console.log(`# By type: ${Object.entries(byType).map(([k,v]) => `${k}=${v}`).join(', ')}`);
+  console.log('# DRY RUN — no HTTP calls, no changes to Moodle.');
 }
 
 main();

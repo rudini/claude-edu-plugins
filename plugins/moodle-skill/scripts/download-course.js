@@ -116,9 +116,9 @@ async function moodleFetch(url, options = {}, { retries = 3 } = {}) {
       // Retry only on 5xx or 429
       if (!resp.ok) {
         if ((resp.status >= 500 || resp.status === 429) && attempt < retries) {
-          lastErr = new Error(`HTTP ${resp.status} bei ${url}`);
+          lastErr = new Error(`HTTP ${resp.status} at ${url}`);
         } else {
-          throw new Error(`HTTP ${resp.status} bei ${url}`);
+          throw new Error(`HTTP ${resp.status} at ${url}`);
         }
       } else {
         return resp;
@@ -141,7 +141,7 @@ async function getSesskey() {
   _sesskeyPromise = (async () => {
     const html = await (await moodleFetch(`${MOODLE_URL}/course/view.php?id=${COURSE_ID}`)).text();
     const key = html.match(/"sesskey":"([^"]+)"/)?.[1];
-    if (!key) throw new Error('Sesskey nicht gefunden — Session abgelaufen?');
+    if (!key) throw new Error('Sesskey not found — session expired?');
     return key;
   })().catch(e => { _sesskeyPromise = null; throw e; });
   return _sesskeyPromise;
@@ -155,7 +155,7 @@ async function getCourseState() {
     body: JSON.stringify([{ index: 0, methodname: 'core_courseformat_get_state', args: { courseid: COURSE_ID } }]),
   });
   const result = await resp.json();
-  if (result[0]?.error) throw new Error(result[0].exception?.message || 'API-Fehler');
+  if (result[0]?.error) throw new Error(result[0].exception?.message || 'API error');
   return JSON.parse(result[0].data);
 }
 
@@ -164,7 +164,7 @@ async function getCourseDoc() {
   if (_courseDocPromise) return _courseDocPromise;
   _courseDocPromise = (async () => {
     const html = await (await moodleFetch(`${MOODLE_URL}/course/view.php?id=${COURSE_ID}`)).text();
-    if (html.includes('login/index.php')) throw new Error('Session abgelaufen.');
+    if (html.includes('login/index.php')) throw new Error('Session expired.');
     return new JSDOM(html).window.document;
   })().catch(e => { _courseDocPromise = null; throw e; });
   return _courseDocPromise;
@@ -197,7 +197,7 @@ function firstMatch(doc, selectors) {
 async function fetchPageContentHtml(moduleId) {
   const url = `${MOODLE_URL}/mod/page/view.php?id=${moduleId}`;
   const html = await (await moodleFetch(url)).text();
-  if (html.includes('login/index.php')) throw new Error('Session abgelaufen.');
+  if (html.includes('login/index.php')) throw new Error('Session expired.');
   const doc = new JSDOM(html).window.document;
   const main = firstMatch(doc, PAGE_BODY_SELECTORS);
   return main ? main.innerHTML.trim() : '';
@@ -209,7 +209,7 @@ async function fetchLabelContentHtml(moduleId) {
   if (!li) return '';
   // .activity-altcontent contains JUST the label body. The previous selector
   // .activity-instance was too broad and captured the bulk-select chrome
-  // ("Aktivität X auswählen").
+  // ("Aktivität X auswählen" / "Select activity X" in the German Moodle UI).
   const alt = li.querySelector('.activity-altcontent');
   if (alt) {
     // Often wrapped in a single .no-overflow — unwrap to avoid double wrap.
@@ -240,14 +240,17 @@ export function parseQuizConfig(html, name, moodleUrl) {
   };
 
   // Attempts: DE "Versuche", EN "Attempts allowed"
+  // matches the German Moodle UI
   const attemptsMatch = info.match(/(?:Versuche|Attempts allowed):\s*(\d+)/i);
   if (attemptsMatch) cfg.attempts = parseInt(attemptsMatch[1], 10);
 
   // Time limit: DE "Zeitbegrenzung", EN "Time limit"
+  // matches the German Moodle UI
   const tlMatch = info.match(/(?:Zeitbegrenzung|Time limit):\s*(\d+)\s*(Minute|Stunde|Sekunde|min|hour|sec)/i);
   if (tlMatch) {
     const n = parseInt(tlMatch[1], 10);
     const unit = tlMatch[2].toLowerCase();
+    // 'stunde'/'sekunde' match the German Moodle UI
     if (unit.startsWith('stunde') || unit.startsWith('hour')) cfg.timeLimit = n * 3600;
     else if (unit.startsWith('sekunde') || unit.startsWith('sec')) cfg.timeLimit = n;
     else cfg.timeLimit = n * 60;
@@ -258,7 +261,9 @@ export function parseQuizConfig(html, name, moodleUrl) {
     cfg.sebUrls = [moodleUrl, 'https://login.microsoftonline.com'];
   }
 
+  // matches the German Moodle UI
   const openMatch = body.match(/(?:Quiz\s*öffnet|Test\s*öffnet|Geöffnet ab|Opens|Opened):\s*([^\n]{8,40})/i);
+  // matches the German Moodle UI
   const closeMatch = body.match(/(?:Quiz\s*schließt|Test\s*schließt|Schließt am|Closes|Closed):\s*([^\n]{8,40})/i);
   const todoFields = [];
   if (openMatch) cfg._openDateRaw = openMatch[1].trim();
@@ -267,7 +272,7 @@ export function parseQuizConfig(html, name, moodleUrl) {
   else todoFields.push('timeclose');
   if (cfg.attempts === null) todoFields.push('attempts');
   if (cfg.timeLimit === null) todoFields.push('timeLimit');
-  todoFields.push('review (preset oder einzelne Felder)');
+  todoFields.push('review (preset or individual fields)');
   cfg._todo = todoFields;
 
   return cfg;
@@ -443,7 +448,7 @@ async function processModule(cm, section, idx, secDir) {
 
   if (result.bodyHtml) {
     try {
-      // Raw HTML for verlustfreien Round-Trip; Markdown für Edits.
+      // Raw HTML for a lossless round-trip; Markdown for edits.
       writeFileSync(join(actDir, 'content.html'), result.bodyHtml);
       const md = htmlToMd(result.bodyHtml);
       if (md) writeFileSync(join(actDir, 'content.md'), md + '\n');
@@ -456,15 +461,15 @@ async function processModule(cm, section, idx, secDir) {
   if (cm.module === 'quiz' && result.quizConfig) {
     writeJson(join(actDir, 'quiz-config.json'), result.quizConfig);
     const gift = [
-      '// GIFT-Fragen für Quiz: ' + cm.name,
-      '// Quelle: ' + meta.moodleUrl,
+      '// GIFT questions for quiz: ' + cm.name,
+      '// Source: ' + meta.moodleUrl,
       '//',
-      '// HINWEIS: Fragen konnten nicht heruntergeladen werden — als',
-      '// Student/in besteht kein Zugriff auf die Fragensammlung.',
-      '// Lass diese Datei von einer Lehrperson über Question Bank',
-      '// → Export → GIFT-Format füllen, dann mit',
+      '// NOTE: The questions could not be downloaded — as a',
+      '// student you have no access to the question bank.',
+      '// Have a teacher fill this file via Question Bank',
+      '// → Export → GIFT format, then upload it with',
       '//   moodle-updater.js import-gift <cmid> questions.gift',
-      '// + add-questions-to-quiz <cmid> hochladen.',
+      '// + add-questions-to-quiz <cmid>.',
       '',
     ].join('\n');
     writeFileSync(join(actDir, 'questions.gift'), gift);
@@ -541,10 +546,10 @@ async function main() {
   console.log(`  Sections: ${state.section.length}, Modules: ${state.cm.length}`);
 
   const courseLines = [
-    `# Moodle-Kurs ${COURSE_ID}`,
+    `# Moodle course ${COURSE_ID}`,
     '',
-    `Quelle: ${MOODLE_URL}/course/view.php?id=${COURSE_ID}`,
-    `Heruntergeladen: ${new Date().toISOString()}`,
+    `Source: ${MOODLE_URL}/course/view.php?id=${COURSE_ID}`,
+    `Downloaded: ${new Date().toISOString()}`,
     `Sections: ${state.section.length}, Modules: ${state.cm.length}`,
     '',
     '## Sections',
@@ -563,17 +568,17 @@ async function main() {
   await pMapLimit(allTasks, CONCURRENCY, async ({ cm, section, idx, secDir }) => {
     await processModule(cm, section, idx, secDir);
     done++;
-    if (done % 25 === 0) console.log(`  ${done}/${allTasks.length} Module verarbeitet...`);
+    if (done % 25 === 0) console.log(`  ${done}/${allTasks.length} modules processed...`);
   });
   const modCount = allTasks.length;
 
   writeFileSync(join(outDir, 'README.md'), courseLines.join('\n') + '\n');
-  console.log(`\nFertig. ${state.section.length} Sections, ${modCount} Module nach ${outDir}`);
+  console.log(`\nDone. ${state.section.length} sections, ${modCount} modules to ${outDir}`);
 
   if (errors.length) {
-    console.log(`\n⚠ ${errors.length} Fehler während des Downloads:`);
+    console.log(`\n⚠ ${errors.length} errors during the download:`);
     for (const { scope, message } of errors) console.log(`  - ${scope}: ${message}`);
-    console.log('\nBetroffene Module haben fetchError/downloadError/writeError in ihrer activity.json.');
+    console.log('\nAffected modules have fetchError/downloadError/writeError in their activity.json.');
   }
 }
 

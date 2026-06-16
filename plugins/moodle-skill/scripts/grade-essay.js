@@ -57,10 +57,10 @@ async function scrapeGrading(params, moodle) {
   console.log(`\n=== Essay Scrape (Quiz cmid=${cmid})${regrade ? ' [REGRADE]' : ''} ===\n`);
 
   // Step 1: Parse GIFT file
-  console.log(`GIFT-Datei: ${giftPath}`);
+  console.log(`GIFT file: ${giftPath}`);
   const { quizName, questions } = parseGiftEssayQuestions(giftPath);
   console.log(`Quiz: ${quizName}`);
-  console.log(`FT-Fragen gefunden: ${questions.length}\n`);
+  console.log(`Essay questions found: ${questions.length}\n`);
 
   for (const q of questions) {
     console.log(formatQuestionSummary(q));
@@ -68,23 +68,23 @@ async function scrapeGrading(params, moodle) {
   console.log('');
 
   if (questions.length === 0) {
-    console.log('Keine Freitext-Fragen in der GIFT-Datei gefunden.');
+    console.log('No essay questions found in the GIFT file.');
     return;
   }
 
   // Step 2: Fetch grading overview from Moodle
-  console.log('Lade Grading-Uebersicht von Moodle...');
+  console.log('Loading grading overview from Moodle...');
   const essaySlots = await fetchGradingOverview(cmid, moodle);
 
   if (essaySlots.length === 0) {
-    console.log('Keine Essay-Fragen im Quiz gefunden (oder alle bereits bewertet).');
+    console.log('No essay questions found in the quiz (or all already graded).');
     return;
   }
 
-  console.log(`Essay-Slots im Quiz: ${essaySlots.length}`);
+  console.log(`Essay slots in quiz: ${essaySlots.length}`);
   for (const s of essaySlots) {
     const toGrade = regrade ? s.needsGrading + s.alreadyGraded : s.needsGrading;
-    console.log(`  Slot ${s.slot}: ${s.questionName} (${toGrade} zu bewerten${regrade ? `, davon ${s.alreadyGraded} bereits bewertet` : ''})`);
+    console.log(`  Slot ${s.slot}: ${s.questionName} (${toGrade} to grade${regrade ? `, of which ${s.alreadyGraded} already graded` : ''})`);
   }
   console.log('');
 
@@ -94,7 +94,7 @@ async function scrapeGrading(params, moodle) {
     : essaySlots;
 
   if (slotsToProcess.length === 0) {
-    console.log(`Slot ${slotFilter} nicht gefunden.`);
+    console.log(`Slot ${slotFilter} not found.`);
     return;
   }
 
@@ -105,23 +105,23 @@ async function scrapeGrading(params, moodle) {
 
     const totalToGrade = regrade ? slotInfo.needsGrading + slotInfo.alreadyGraded : slotInfo.needsGrading;
     if (totalToGrade === 0) {
-      console.log('  Alle bereits bewertet, ueberspringe. (--regrade um neu zu bewerten)');
+      console.log('  All already graded, skipping. (use --regrade to grade again)');
       continue;
     }
 
     // Match GIFT question to Moodle slot
     const question = matchQuestionToSlot(questions, slotInfo);
     if (!question) {
-      console.log(`  WARNUNG: Keine passende FT-Frage in GIFT-Datei gefunden fuer "${slotInfo.questionName}". Ueberspringe.`);
+      console.log(`  WARNING: No matching essay question found in GIFT file for "${slotInfo.questionName}". Skipping.`);
       continue;
     }
-    console.log(`  Matched: ${question.id} (${question.maxScore} Pt.)`);
+    console.log(`  Matched: ${question.id} (${question.maxScore} pts)`);
 
     // Fetch student responses
     const gradeFilter = regrade ? 'all' : 'needsgrading';
-    console.log(`  Lade Antworten (${gradeFilter})...`);
+    console.log(`  Loading responses (${gradeFilter})...`);
     const { responses, pageData } = await fetchStudentResponses(cmid, slotInfo, moodle, { gradeFilter });
-    console.log(`  ${responses.length} Antworten geladen.`);
+    console.log(`  ${responses.length} responses loaded.`);
 
     if (responses.length === 0) continue;
 
@@ -156,8 +156,8 @@ async function scrapeGrading(params, moodle) {
   };
 
   writeFileSync(output, JSON.stringify(outputData, null, 2));
-  console.log(`\nScrape-Daten exportiert: ${output}`);
-  console.log(`${outputSlots.length} Slot(s), ${outputSlots.reduce((sum, s) => sum + s.responses.length, 0)} Antworten total.`);
+  console.log(`\nScrape data exported: ${output}`);
+  console.log(`${outputSlots.length} slot(s), ${outputSlots.reduce((sum, s) => sum + s.responses.length, 0)} responses total.`);
 
   return outputData;
 }
@@ -180,7 +180,7 @@ async function submitGrading(params, moodle) {
   const gradesData = JSON.parse(readFileSync(gradesPath, 'utf-8'));
 
   if (String(gradesData.cmid) !== String(cmid)) {
-    console.log(`WARNUNG: cmid in Grades-Datei (${gradesData.cmid}) stimmt nicht mit Parameter (${cmid}) ueberein.`);
+    console.log(`WARNING: cmid in grades file (${gradesData.cmid}) does not match parameter (${cmid}).`);
   }
 
   let totalSubmitted = 0;
@@ -190,19 +190,19 @@ async function submitGrading(params, moodle) {
     console.log(`--- Slot ${slotData.slot} ---`);
 
     if (!slotData.grades || slotData.grades.length === 0) {
-      console.log('  Keine Bewertungen vorhanden, ueberspringe.');
+      console.log('  No grades available, skipping.');
       continue;
     }
 
-    console.log(`  ${slotData.grades.length} Bewertungen zu uebermitteln.`);
+    console.log(`  ${slotData.grades.length} grades to submit.`);
 
     if (live) {
       const success = await submitGradesPage(slotData.pageData, slotData.grades, moodle);
       if (success) {
-        console.log(`  → ${slotData.grades.length} Bewertungen erfolgreich geschrieben`);
+        console.log(`  → ${slotData.grades.length} grades written successfully`);
         totalSubmitted += slotData.grades.length;
       } else {
-        console.log(`  → WARNUNG: Submission moeglicherweise fehlgeschlagen`);
+        console.log(`  → WARNING: Submission may have failed`);
         totalSkipped += slotData.grades.length;
       }
     } else {
@@ -213,13 +213,13 @@ async function submitGrading(params, moodle) {
     }
   }
 
-  console.log('\n=== Zusammenfassung ===');
+  console.log('\n=== Summary ===');
   if (live) {
-    console.log(`Geschrieben: ${totalSubmitted} | Fehlgeschlagen: ${totalSkipped}`);
+    console.log(`Written: ${totalSubmitted} | Failed: ${totalSkipped}`);
   } else {
-    console.log(`DRY RUN — ${totalSkipped} Bewertungen wurden NICHT in Moodle geschrieben.`);
-    console.log('Mit --live ausfuehren, um Bewertungen in Moodle zu schreiben.');
-    console.log('HINWEIS: Der Dozent muss die Bewertungen anschliessend manuell pruefen und abschliessen.');
+    console.log(`DRY RUN — ${totalSkipped} grades were NOT written to Moodle.`);
+    console.log('Run with --live to write grades to Moodle.');
+    console.log('NOTE: The instructor must then manually review and finalize the grades.');
   }
 }
 
@@ -236,7 +236,7 @@ async function fetchGradingOverview(cmid, moodle) {
   const html = await resp.text();
 
   if (html.includes('login/index.php')) {
-    throw new Error('Session abgelaufen. Bitte neuen MoodleSession-Cookie setzen.');
+    throw new Error('Session expired. Please set a new MoodleSession cookie.');
   }
 
   const dom = new JSDOM(html);
@@ -247,6 +247,7 @@ async function fetchGradingOverview(cmid, moodle) {
   // Moodle 4.5 grading overview table:
   // Cell[0]=SlotNr, Cell[1]=Type, Cell[2]=QuestionName, Cell[3]=NeedsGrading,
   // Cell[4]="N Bewertungen aktualisieren" (manuallygraded), Cell[5]="N Alles bewerten" (all)
+  //   (German cell labels above describe the rendered Moodle UI text)
   const rows = doc.querySelectorAll('table tbody tr');
 
   if (rows.length > 0) {
@@ -269,7 +270,7 @@ async function fetchGradingOverview(cmid, moodle) {
       const questionName = cells[2]?.textContent?.trim() || `Slot ${slot}`;
       const needsGrading = parseInt(cells[3]?.textContent?.trim()) || 0;
 
-      // Cell[4] contains "N Bewertungen aktualisieren" (already graded count)
+      // Cell[4] contains "N Bewertungen aktualisieren" (German Moodle UI text) = already graded count
       let alreadyGraded = 0;
       const cell4Text = cells[4]?.textContent?.trim() || '';
       const gradedMatch = cell4Text.match(/^(\d+)/);
@@ -365,17 +366,18 @@ async function fetchStudentResponses(cmid, slotInfo, moodle, options = {}) {
   for (const qDiv of questionDivs) {
     // Extract student name from the H4 header before the .que container
     // Moodle renders: <h4>Versuch Nummer X von Vorname Nachname (...)</h4> <div class="que essay ...">
-    let studentName = 'Unbekannt';
+    //   (German example shows the rendered Moodle UI text the regex below matches)
+    let studentName = 'Unknown';
     const prevH4 = qDiv.previousElementSibling;
     if (prevH4?.tagName === 'H4') {
       const h4Text = prevH4.textContent?.trim() || '';
-      const nameMatch = h4Text.match(/von\s+(.+?)(?:\s*\(|$)/);
+      const nameMatch = h4Text.match(/von\s+(.+?)(?:\s*\(|$)/); // matches the German Moodle UI ("... von <name>")
       if (nameMatch) studentName = nameMatch[1].trim();
     }
-    if (studentName === 'Unbekannt') {
+    if (studentName === 'Unknown') {
       // Fallback: try older selectors
       const userInfo = qDiv.querySelector('.userinfo, .userpicture + a, [class*="user"]');
-      if (userInfo) studentName = userInfo.textContent?.trim() || 'Unbekannt';
+      if (userInfo) studentName = userInfo.textContent?.trim() || 'Unknown';
     }
 
     // Extract the student's response
@@ -407,7 +409,7 @@ async function fetchStudentResponses(cmid, slotInfo, moodle, options = {}) {
 
         const row = container.closest('tr') || container.closest('.questioncontainer');
         const nameEl = row?.querySelector('.userlink, .userpicture + a') || container.previousElementSibling;
-        const studentName = nameEl?.textContent?.trim() || 'Unbekannt';
+        const studentName = nameEl?.textContent?.trim() || 'Unknown';
 
         const formFields = extractGradingFormFields(container);
         if (formFields) {
@@ -551,22 +553,22 @@ export async function dumpGradingPage(cmid, moodle, options = {}) {
 
   // Print page title
   const title = doc.querySelector('h2, .page-header-headings h1');
-  console.log(`Seitentitel: ${title?.textContent?.trim() || '(nicht gefunden)'}\n`);
+  console.log(`Page title: ${title?.textContent?.trim() || '(not found)'}\n`);
 
   if (!slot) {
     // Overview: list all links with slot= parameter
-    console.log('=== Essay-Fragen (Links mit slot=) ===');
+    console.log('=== Essay questions (links with slot=) ===');
     const links = doc.querySelectorAll('a[href*="slot="]');
     for (const link of links) {
       console.log(`  ${link.textContent?.trim()} → ${link.getAttribute('href')}`);
     }
 
     // List tables
-    console.log('\n=== Tabellen ===');
+    console.log('\n=== Tables ===');
     const tables = doc.querySelectorAll('table');
     for (const table of tables) {
       const caption = table.querySelector('caption');
-      console.log(`\nTabelle: ${caption?.textContent?.trim() || '(ohne Caption)'}`);
+      console.log(`\nTable: ${caption?.textContent?.trim() || '(no caption)'}`);
       const rows = table.querySelectorAll('tr');
       for (const row of rows) {
         const cells = [...row.querySelectorAll('td, th')];
@@ -575,17 +577,17 @@ export async function dumpGradingPage(cmid, moodle, options = {}) {
     }
   } else {
     // Detail: show question containers and form fields
-    console.log('=== Frage-Container ===');
+    console.log('=== Question containers ===');
     const ques = doc.querySelectorAll('.que, [class*="que "]');
-    console.log(`Gefunden: ${ques.length} .que Elemente`);
+    console.log(`Found: ${ques.length} .que elements`);
 
     for (const q of ques) {
-      console.log(`\n  Klassen: ${q.className}`);
+      console.log(`\n  Classes: ${q.className}`);
       console.log(`  ID: ${q.id}`);
 
       const responseEl = q.querySelector('.qtype_essay_response, .answer, textarea');
       if (responseEl) {
-        console.log(`  Antwort (Auszug): ${responseEl.textContent?.trim().slice(0, 200)}...`);
+        console.log(`  Response (excerpt): ${responseEl.textContent?.trim().slice(0, 200)}...`);
       }
 
       const inputs = q.querySelectorAll('input[name*="-mark"], input[name*="-comment"]');
@@ -595,7 +597,7 @@ export async function dumpGradingPage(cmid, moodle, options = {}) {
     }
 
     // Show all form fields
-    console.log('\n=== Alle Formular-Felder ===');
+    console.log('\n=== All form fields ===');
     const form = doc.querySelector('form');
     if (form) {
       const fields = form.querySelectorAll('input, select, textarea');

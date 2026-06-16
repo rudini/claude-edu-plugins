@@ -383,6 +383,124 @@ server.tool(
     ], 300_000))
 );
 
+// --- Assignment grading (mod/assign) ---
+
+server.tool(
+  "moodle_assign_students",
+  "List participants and submission status for a Moodle assignment. Writes JSON to ./output (or --out path).",
+  {
+    cmid: z.string().describe("Course module ID of the assignment"),
+    out: z.string().optional().describe("Output JSON path (default: output/assign-students-<cmid>.json)"),
+  },
+  ({ cmid, out }) =>
+    text(run(MOODLE_SCRIPT, ["assign-students", cmid, ...(out ? ["--out", out] : [])]))
+);
+
+server.tool(
+  "moodle_assign_subs",
+  "Download submissions (online text + file attachments) for a Moodle assignment into ./output.",
+  {
+    cmid: z.string().describe("Course module ID of the assignment"),
+    all: z.boolean().default(false).describe("Include participants without a submission"),
+    user: z.string().optional().describe("Restrict to a single participant user ID"),
+    out: z.string().optional().describe("Output JSON path"),
+    studentsOut: z.string().optional().describe("Participant list file to reuse/override"),
+  },
+  ({ cmid, all, user, out, studentsOut }) =>
+    text(run(MOODLE_SCRIPT, [
+      "assign-subs", cmid,
+      ...(all ? ["--all"] : []),
+      ...(user ? ["--user", user] : []),
+      ...(out ? ["--out", out] : []),
+      ...(studentsOut ? ["--students-out", studentsOut] : []),
+    ], 300_000))
+);
+
+server.tool(
+  "moodle_assign_grades",
+  "Read the current grade per participant for a Moodle assignment. Writes JSON to ./output.",
+  {
+    cmid: z.string().describe("Course module ID of the assignment"),
+    user: z.string().optional().describe("Restrict to a single participant user ID"),
+    out: z.string().optional().describe("Output JSON path"),
+  },
+  ({ cmid, user, out }) =>
+    text(run(MOODLE_SCRIPT, [
+      "assign-grades", cmid,
+      ...(user ? ["--user", user] : []),
+      ...(out ? ["--out", out] : []),
+    ]))
+);
+
+server.tool(
+  "moodle_assign_submit",
+  "Write points + comments back to a Moodle assignment from a grades JSON file (dry-run unless live=true).",
+  {
+    cmid: z.string().describe("Course module ID of the assignment"),
+    from: z.string().describe("Path to grades JSON: [{ userid, name, points, comment }]"),
+    user: z.string().optional().describe("Restrict to a single participant user ID"),
+    out: z.string().optional().describe("Output JSON path for the result log"),
+    live: z.boolean().default(false).describe("Set true to write grades (default: dry-run)"),
+  },
+  ({ cmid, from, user, out, live }) =>
+    text(run(MOODLE_SCRIPT, [
+      "assign-submit", cmid, "--from", from,
+      ...(user ? ["--user", user] : []),
+      ...(out ? ["--out", out] : []),
+      ...(live ? ["--live"] : []),
+    ], 300_000))
+);
+
+// --- Gradebook ---
+
+server.tool(
+  "moodle_gradebook",
+  "Show the Moodle gradebook tree with item IDs and weight overrides (use the IDs for moodle_gradebook_set_weights).",
+  {},
+  () => text(run(MOODLE_SCRIPT, ["gradebook"]))
+);
+
+server.tool(
+  "moodle_gradebook_create_category",
+  "Create a grade category in the Moodle gradebook (dry-run unless live=true).",
+  {
+    name: z.string().describe("Category name"),
+    aggregation: z.string().optional().describe("0=mean 10=weighted 11=simple 13=natural (default: 13)"),
+    weight: z.string().optional().describe("Category weight (%) to set after creation"),
+    live: z.boolean().default(false).describe("Set true to apply changes (default: dry-run)"),
+  },
+  ({ name, aggregation, weight, live }) =>
+    text(run(MOODLE_SCRIPT, [
+      "gradebook-create-category", name,
+      ...(aggregation ? ["--aggregation", aggregation] : []),
+      ...(weight ? ["--weight", weight] : []),
+      ...(live ? ["--live"] : []),
+    ]))
+);
+
+server.tool(
+  "moodle_gradebook_set_weights",
+  "Set weight overrides on Moodle gradebook items (dry-run unless live=true). IDs come from moodle_gradebook.",
+  {
+    weights: z.array(z.string()).describe('Array of "<itemId>:<weight>" pairs, e.g. ["88480:35","88481:65"]'),
+    live: z.boolean().default(false).describe("Set true to apply changes (default: dry-run)"),
+  },
+  ({ weights, live }) =>
+    text(run(MOODLE_SCRIPT, ["gradebook-set-weights", ...weights, ...(live ? ["--live"] : [])]))
+);
+
+server.tool(
+  "moodle_gradebook_move_to_category",
+  "Move a Moodle activity into a grade category (dry-run unless live=true).",
+  {
+    cmid: z.string().describe("Course module ID of the activity"),
+    categoryId: z.string().describe("Target grade category ID"),
+    live: z.boolean().default(false).describe("Set true to apply changes (default: dry-run)"),
+  },
+  ({ cmid, categoryId, live }) =>
+    text(run(MOODLE_SCRIPT, ["gradebook-move-to-category", cmid, categoryId, ...(live ? ["--live"] : [])]))
+);
+
 // --- Course round-trip (download / template / upload) ---
 
 server.tool(
