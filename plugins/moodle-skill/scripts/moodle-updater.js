@@ -172,6 +172,13 @@ function getFormData(form) {
     if (el.type === 'radio' && !el.checked) return;
     // Skip non-save submit buttons (e.g. "boundary_add_fields" in quiz forms)
     if (el.type === 'submit' && el.name !== 'submitbutton' && el.name !== 'submitbutton2') return;
+    // Multi-selects (e.g. tags[], competencies[]): send one entry per selected
+    // option and nothing when none is selected. Sending an empty value makes
+    // Moodle fail with "get_in_or_equal() does not accept empty arrays".
+    if (el.tagName === 'SELECT' && el.multiple) {
+      for (const opt of el.options) if (opt.selected) params.append(el.name, opt.value);
+      return;
+    }
     params.append(el.name, el.value || '');
   });
   return params;
